@@ -1,0 +1,25 @@
+title: EPA Office of Water slides (clean)
+author: Sean Thimons
+version: 0.1.0
+quarto-required: ">=1.9.38"
+# A restyled duplicate of the `epa` extension's reveal.js format, for a
+# head-to-head comparison: same markup and components, a quieter frame. pptx
+# output is unchanged, so decks keep `epa-pptx` for PowerPoint.
+contributes:
+  formats:
+    revealjs:
+      filters:
+        - prism
+        - path: epa-clean.lua
+          at: post-quarto
+      theme: [default, epa-clean.scss]
+      width: 1920
+      height: 1080
+      margin: 0
+      center: false
+      slide-number: c
+      transition: none
+      title-slide-attributes:
+        data-background-image: assets/bg-dark.png
+        data-background-size: cover
+        data-background-color: "#00673E"

@@ -1,0 +1,9 @@
+# Files `quarto use template` does not copy into a new deck.
+README.md
+examples/
+_preview/
+
+# Quarto skips agent instruction files by default; new decks need the
+# authoring guide, so re-include them.
+!AGENTS.md
+!CLAUDE.md

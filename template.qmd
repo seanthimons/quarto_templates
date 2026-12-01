@@ -1,0 +1,133 @@
+---
+title: "Presentation Title"
+subtitle: "Subtitle goes here"
+author:
+  - name: Sean Thimons
+    affiliations: Physical Scientist, U.S. Environmental Protection Agency
+date: 2026-01-01
+date-format: "[Meeting name ·] MMMM YYYY"
+format:
+  epa-revealjs: default
+  epa-pptx: default
+---
+
+## Disclaimer {.blank}
+
+**Disclaimer:** The views expressed in this presentation are those of the author and do not necessarily reflect the views or policies of the U.S. Environmental Protection Agency. Mention of trade names or commercial products does not constitute endorsement or recommendation for use. This presentation may contain preliminary findings and conclusions subject to revision following EPA's quality assurance review.
+
+## A content slide
+
+- Titles sit in the white header band, next to the EPA logo
+- Body text uses the master's fonts and greens
+- The footer comes from the master background
+
+::: notes
+Speaker notes go in a `notes` div. They become PowerPoint notes and reveal.js speaker view notes.
+:::
+
+## Two columns
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.epa-box}
+[Leads]{.epa-label}
+
+U.S. EPA, Office of Wastewater Management
+:::
+:::
+::: {.column width="50%"}
+::: {.epa-box}
+[Partners]{.epa-label}
+
+State consortia and partners
+:::
+:::
+::::
+
+## Cards
+
+::: {.cards revealjs:cols="3" pptx:cols="2"}
+::: card
+### Look it up
+Identity, lists, physchem, hazard, exposure, bioactivity.
+:::
+::: card
+### Compare it
+Side-by-side hazard profiles with source authority visible.
+:::
+::: card
+### Script it
+The same data, programmatically and reproducibly.
+:::
+:::
+
+::: notes
+`revealjs:cols` and `pptx:cols` are resolved by prism: three across in the browser, two columns in PowerPoint. Keep other text off a slide with a multi-column grid; in PowerPoint it would move to an extra slide.
+:::
+
+## Stat tiles
+
+::: {.stats revealjs:cols="3" pptx:cols="1"}
+::: stat
+[**1.38M**]{.stat-value} chemical substances
+:::
+::: stat
+[**~500**]{.stat-value} curated lists
+:::
+::: stat
+[**4**]{.stat-value} API data domains
+:::
+:::
+
+## Numbered steps
+
+::: steps
+1. Know the provenance of every value.
+2. Treat results as screening-level.
+3. Document assumptions, versions, and dates.
+:::
+
+## A flow
+
+::: flow
+1. Candidate list
+2. Resolve IDs
+3. Pull data
+4. Screen & rank
+5. Report
+:::
+
+## Code and a plot
+
+```{r}
+#| echo: true
+#| output-location: column
+#| fig-width: 7
+#| fig-height: 5
+library(tidyverse)
+
+mtcars |>
+  ggplot(aes(wt, mpg)) +
+  geom_point(colour = "#00673E", size = 3) +
+  theme_minimal(base_size = 16)
+```
+
+## One source, two outputs
+
+::: {.content-visible when-format="revealjs"}
+This sentence only appears in the reveal.js deck.
+:::
+
+::: {.content-visible when-format="pptx"}
+This sentence only appears in the PowerPoint deck.
+:::
+
+::: {revealjs:style="color: #F26B43;"}
+Prism attributes change how a block looks per format; the text stays the same.
+:::
+
+# Section break
+
+## Questions? {.inverse}
+
+Sean Thimons · thimons.sean@epa.gov

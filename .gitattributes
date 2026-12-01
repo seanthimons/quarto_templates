@@ -1,0 +1,11 @@
+* text=auto
+*.yml text eol=lf
+*.yaml text eol=lf
+*.R text eol=lf
+*.md text eol=lf
+
+# This repo: Quarto, Lua filters, SCSS and shell scripts (CRLF breaks preview.sh).
+*.qmd text eol=lf
+*.lua text eol=lf
+*.scss text eol=lf
+*.sh text eol=lf
