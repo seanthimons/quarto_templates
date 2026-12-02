@@ -1,4 +1,4 @@
-# Makes the repo one Quarto project, so decks in subfolders (examples/)
+# Makes the repo one Quarto project, so decks in subfolders
 # find the extension in the root _extensions/ folder.
 project:
   type: default

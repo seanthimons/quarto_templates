@@ -132,9 +132,8 @@ _preview/
 # The extension's reference doc is source, not output
 !_extensions/**/*.pptx
 
-# The example deck's knitr cache is committed so it renders without an API key
-# (the R defaults above ignore *_cache/).
-!examples/comptox-ce/comptox-ce_cache/
+# The R defaults above ignore *_cache/. A deck whose API chunks use `cache: true` commits its
+# knitr cache so it renders without an API key: opt it in with !<path>/<deck>_cache/.
 
 /.quarto/
 
