@@ -26,11 +26,8 @@ quarto render deck.qmd --to epa-pptx      # or --to epa-revealjs, or no --to for
 scripts/preview.sh deck.qmd               # both formats + PNG contact sheets for review
 ```
 
-`template.qmd` shows every component. `examples/comptox-ce/` is a full 25-slide deck ported from
-PowerPoint. Its code slides run live [ComptoxR](https://github.com/seanthimons/ComptoxR) calls; the
-committed knitr cache (`comptox-ce_cache/`) lets it render without an API key. Rendering it needs R
-with ComptoxR and dplyr. [AGENTS.md](AGENTS.md) is the authoring guide: components, prism usage, and
-pptx limits.
+`template.qmd` shows every component. [AGENTS.md](AGENTS.md) is the authoring guide: components,
+prism usage, and pptx limits.
 
 Requires Quarto >= 1.9.38. `scripts/preview.sh` also needs LibreOffice, Chrome or Chromium,
 poppler (`pdftoppm`), and ImageMagick.
