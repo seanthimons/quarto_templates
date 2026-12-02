@@ -1,0 +1,86 @@
+# Publish a vX.Y.Z GitHub release of main. The version comes from _extensions/epa/_extension.yml:
+# bump it (and the README pins) in a pull request, merge, then dispatch this workflow from main
+# with dry-run off. The release renders the template first, then creates the tag and release
+# through the API with GITHUB_TOKEN and generated notes; no branch or tag is pushed.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Check the version and render without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render check
+    uses: ./.github/workflows/render-check.yaml
+
+  release:
+    name: Release
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - name: Require main
+        shell: bash
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Release runs only from main (dispatched from $REF)"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: a shallow fetch only brings tags that point at HEAD, which would
+          # hide earlier releases from the tag checks below.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide version
+        id: version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version:[[:space:]]*//p' _extensions/epa/_extension.yml | tr -d "\"'[:space:]")
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::_extensions/epa/_extension.yml version '$version' is not MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            echo "::error::$tag already exists; bump the version in _extensions/epa/_extension.yml"
+            exit 1
+          fi
+          latest=$(git tag --list 'v[0-9]*' | sort -V | tail -n 1)
+          if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "$tag" | sort -V | tail -n 1)" != "$tag" ]; then
+            echo "::error::$tag is not newer than the latest tag $latest"
+            exit 1
+          fi
+          echo "Releasing $tag (previous: ${latest:-none})"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: would create release $TAG at $GITHUB_SHA"
+            exit 0
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$TAG" --generate-notes

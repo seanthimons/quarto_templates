@@ -1,0 +1,81 @@
+# Render template.qmd with every format the extensions ship, and fail on a render error or any
+# [epa] / [prism] warning (for example pptx content outside a two-column grid). Runs on pull
+# requests and pushes to main, and release.yaml calls it before publishing. No path filter, so
+# it can be a required check.
+name: Render check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Inside a workflow_call run, github.workflow is the caller's name, so a release's render
+  # never shares a group with (or is cancelled by) a push-triggered render on main.
+  group: render-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  render:
+    name: Render template
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+        with:
+          version: 1.10.18
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          cran: https://p3m.dev/cran/latest
+          use-public-rspm: true
+
+      - name: Install R packages for template.qmd
+        uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          packages: |
+            any::knitr
+            any::rmarkdown
+            any::tidyverse
+
+      - name: Render
+        shell: bash
+        run: |
+          set -o pipefail
+          status=0
+          # Each format renders to its own folder: epa-revealjs and epa-clean-revealjs both
+          # write template.html.
+          for fmt in epa-revealjs epa-pptx epa-clean-revealjs; do
+            echo "::group::$fmt"
+            if ! quarto render template.qmd --to "$fmt" --output-dir "_ci/$fmt" 2>&1 | tee "_ci-$fmt.log"; then
+              echo "::error::quarto render --to $fmt failed"
+              status=1
+            fi
+            echo "::endgroup::"
+            if grep -F -e '[epa]' -e '[prism]' "_ci-$fmt.log"; then
+              echo "::error::$fmt render printed [epa] or [prism] warnings (listed above)"
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Upload rendered decks
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rendered-template
+          path: _ci/
+          retention-days: 7
+          if-no-files-found: warn
