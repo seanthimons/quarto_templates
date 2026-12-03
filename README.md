@@ -13,16 +13,16 @@ Three format families share one markup, so a deck changes look by changing its `
 
 ## Use
 
-Start a new deck from a release of this template (drop `@v0.2.0` to take the tip of `main`):
+Start a new deck from a release of this template (drop `@v0.3.0` to take the tip of `main`):
 
 ```sh
-quarto use template seanthimons/quarto_templates@v0.2.0
+quarto use template seanthimons/quarto_templates@v0.3.0
 ```
 
 To add only the formats to an existing project, install the extensions:
 
 ```sh
-quarto add seanthimons/quarto_templates@v0.2.0
+quarto add seanthimons/quarto_templates@v0.3.0
 ```
 
 Or copy `_extensions/` (and `_quarto.yml`, `AGENTS.md`, `scripts/`) into an existing folder. Either way, set:
