@@ -1,0 +1,55 @@
+---
+title: "Parametric theme check"
+subtitle: "water preset, band titles, custom accent, catalogue fonts"
+author:
+  - name: Render check
+date: 2026-01-01
+format:
+  epa-modern-revealjs: default
+  epa-modern-pptx:
+    # Written by: quarto pandoc lua ../_extensions/epa-modern/pptx-theme.lua modern-custom.qmd
+    reference-doc: modern-custom-theme.pptx
+epa-modern:
+  preset: water
+  title-style: band
+  hero: solid
+  colors:
+    accent: "#F2A541"
+  fonts:
+    heading: "Georgia"
+    body: "Public Sans"
+    code: "Consolas"
+    pptx: "Calibri"
+  footer: "Office of Water | Render check"
+  shadow: none
+  radius: 4
+  section-numbers: false
+---
+
+## Band title
+
+- Body text in the preset's text colour
+- [A pill]{.pill} and [an amber pill]{.pill .amber}
+
+## Cards
+
+::: {.cards revealjs:cols="3" pptx:cols="2"}
+::: card
+### One
+Text.
+:::
+::: {.card .accent}
+### Two
+Text.
+:::
+::: card
+### Three
+Text.
+:::
+:::
+
+# Section without number
+
+## Closing {.inverse}
+
+Thanks

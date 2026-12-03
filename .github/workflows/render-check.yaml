@@ -1,7 +1,10 @@
-# Render template.qmd with every format the extensions ship, and fail on a render error or any
-# [epa] / [prism] warning (for example pptx content outside a two-column grid). Runs on pull
-# requests and pushes to main, and release.yaml calls it before publishing. No path filter, so
-# it can be a required check.
+# Render the starter decks (template.qmd, wireframe.qmd, modern.qmd) and the parametric theme
+# test deck with every format the extensions ship, and fail on a render error or any
+# [epa] / [prism] warning (for example pptx content outside a two-column grid, or a stale
+# epa-modern pptx theme). Also checks that the committed reference .pptx files match
+# scripts/build-reference.lua and that the shared components.lua copies are identical. Runs on
+# pull requests and pushes to main, and release.yaml calls it before publishing. No path filter,
+# so it can be a required check.
 name: Render check
 
 on:
@@ -42,7 +45,7 @@ jobs:
           cran: https://p3m.dev/cran/latest
           use-public-rspm: true
 
-      - name: Install R packages for template.qmd
+      - name: Install R packages for the starter decks
         uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
         with:
           packages: |
@@ -50,22 +53,48 @@ jobs:
             any::rmarkdown
             any::tidyverse
 
+      - name: Check generated and shared files
+        shell: bash
+        run: |
+          status=0
+          if ! cmp -s _extensions/wireframe/components.lua _extensions/epa-modern/components.lua; then
+            echo "::error::_extensions/wireframe/components.lua and _extensions/epa-modern/components.lua differ; keep them identical"
+            status=1
+          fi
+          quarto pandoc lua scripts/build-reference.lua
+          if ! git diff --quiet -- _extensions/wireframe/wireframe-reference.pptx _extensions/epa-modern/modern-reference.pptx; then
+            echo "::error::Reference .pptx files are out of date; run 'quarto pandoc lua scripts/build-reference.lua' and commit them"
+            status=1
+          fi
+          exit "$status"
+
+      - name: Write the test deck's PowerPoint theme
+        shell: bash
+        run: quarto pandoc lua _extensions/epa-modern/pptx-theme.lua tests/modern-custom.qmd
+
       - name: Render
         shell: bash
         run: |
           set -o pipefail
           status=0
-          # Each format renders to its own folder: epa-revealjs and epa-clean-revealjs both
-          # write template.html.
-          for fmt in epa-revealjs epa-pptx epa-clean-revealjs; do
-            echo "::group::$fmt"
-            if ! quarto render template.qmd --to "$fmt" --output-dir "_ci/$fmt" 2>&1 | tee "_ci-$fmt.log"; then
-              echo "::error::quarto render --to $fmt failed"
+          # deck:format pairs. Each renders to its own folder: several formats write the same
+          # <deck>.html.
+          for job in \
+            template.qmd:epa-revealjs template.qmd:epa-pptx template.qmd:epa-clean-revealjs \
+            wireframe.qmd:wireframe-revealjs wireframe.qmd:wireframe-pptx \
+            modern.qmd:epa-modern-revealjs modern.qmd:epa-modern-pptx \
+            tests/modern-custom.qmd:epa-modern-revealjs tests/modern-custom.qmd:epa-modern-pptx; do
+            deck=${job%%:*}
+            fmt=${job#*:}
+            name=$(basename "$deck" .qmd)-$fmt
+            echo "::group::$deck -> $fmt"
+            if ! quarto render "$deck" --to "$fmt" --output-dir "$PWD/_ci/$name" 2>&1 | tee "_ci-$name.log"; then
+              echo "::error::quarto render $deck --to $fmt failed"
               status=1
             fi
             echo "::endgroup::"
-            if grep -F -e '[epa]' -e '[prism]' "_ci-$fmt.log"; then
-              echo "::error::$fmt render printed [epa] or [prism] warnings (listed above)"
+            if grep -F -e '[epa]' -e '[prism]' "_ci-$name.log"; then
+              echo "::error::$deck ($fmt) printed [epa] or [prism] warnings (listed above)"
               status=1
             fi
           done
@@ -75,7 +104,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rendered-template
+          name: rendered-decks
           path: _ci/
           retention-days: 7
           if-no-files-found: warn

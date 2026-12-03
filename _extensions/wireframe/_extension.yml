@@ -1,0 +1,33 @@
+title: Wireframe slides
+author: Sean Thimons
+version: 0.1.0
+quarto-required: ">=1.9.38"
+# Content-first drafts: greys, system fonts, outlines. Same markup as the EPA formats, plus
+# placeholder slots for figures, images, charts and logos (see AGENTS.md), so a finished draft
+# moves to epa-* or epa-modern-* by changing only `format:`.
+contributes:
+  formats:
+    revealjs:
+      filters:
+        - prism
+        - path: wireframe.lua
+          at: post-quarto
+      theme: [default, wireframe.scss]
+      width: 1920
+      height: 1080
+      margin: 0
+      center: false
+      slide-number: c
+      transition: none
+      title-slide-attributes:
+        data-background-color: "#E9E9E9"
+        data-state: "w-hero w-title"
+    pptx:
+      filters:
+        - prism
+        - path: wireframe.lua
+          at: post-quarto
+      reference-doc: wireframe-reference.pptx
+      slide-level: 2
+      # Code in a font every Office install has (pandoc's default is Courier).
+      monofont: Consolas

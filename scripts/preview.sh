@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Render a deck to both formats and write PNG contact sheets for visual review.
 #
-#   scripts/preview.sh deck.qmd [outdir]
+#   scripts/preview.sh [-f prefix] deck.qmd [outdir]
 #
+# -f picks the format family: epa (default), wireframe or epa-modern, which renders
+# <prefix>-pptx and <prefix>-revealjs.
 # Writes <outdir>/pptx-NN.png, <outdir>/revealjs-NN.png and the contact sheets
 # <outdir>/pptx-sheet.png and <outdir>/revealjs-sheet.png (default outdir:
 # _preview/<deck name>). Needs quarto, plus LibreOffice (soffice) for pptx and
@@ -10,7 +12,16 @@
 # for the images. A missing tool skips that format with a message.
 set -euo pipefail
 
-qmd=${1:?usage: scripts/preview.sh deck.qmd [outdir]}
+prefix=epa
+while getopts f: opt; do
+  case $opt in
+    f) prefix=$OPTARG ;;
+    *) echo "usage: scripts/preview.sh [-f prefix] deck.qmd [outdir]" >&2; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+qmd=${1:?usage: scripts/preview.sh [-f prefix] deck.qmd [outdir]}
 dir=$(cd "$(dirname "$qmd")" && pwd)
 name=$(basename "$qmd" .qmd)
 out=${2:-_preview/$name}
@@ -27,7 +38,7 @@ sheet() { # prefix
 }
 
 # PowerPoint: render, convert to PDF with LibreOffice, rasterise.
-quarto render "$qmd" --to epa-pptx
+quarto render "$qmd" --to "$prefix-pptx"
 if command -v soffice >/dev/null && command -v pdftoppm >/dev/null; then
   soffice --headless --convert-to pdf --outdir "$out" "$dir/$name.pptx" >/dev/null
   rm -f "$out"/pptx-*.png
@@ -39,7 +50,7 @@ fi
 
 # reveal.js: render, then screenshot each slide at 1920x1080 with headless
 # Chrome. (reveal's ?print-pdf mode does not honour this theme's slide CSS.)
-quarto render "$qmd" --to epa-revealjs
+quarto render "$qmd" --to "$prefix-revealjs"
 chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
 if [[ -n $chrome ]]; then
   html="$dir/$name.html"

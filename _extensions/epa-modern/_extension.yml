@@ -1,0 +1,31 @@
+title: EPA modern slides (parametric)
+author: Sean Thimons
+version: 0.1.0
+quarto-required: ">=1.9.38"
+# Colours, fonts, hero style, logo and footer come from the deck's `epa-modern:` YAML block
+# (see AGENTS.md). The filter writes them into the page as CSS variables and reveal.js
+# backgrounds, including the title slide's. For PowerPoint, run pptx-theme.lua to write a
+# matching reference doc; the default modern-reference.pptx carries the `forest` preset.
+contributes:
+  formats:
+    revealjs:
+      filters:
+        - prism
+        - path: epa-modern.lua
+          at: post-quarto
+      theme: [default, epa-modern.scss]
+      width: 1920
+      height: 1080
+      margin: 0
+      center: false
+      slide-number: c
+      transition: none
+    pptx:
+      filters:
+        - prism
+        - path: epa-modern.lua
+          at: post-quarto
+      reference-doc: modern-reference.pptx
+      slide-level: 2
+      # Code in a font every Office install has (pandoc's default is Courier).
+      monofont: Consolas
