@@ -3,18 +3,26 @@
 One Quarto source renders to an EPA-branded deck as **reveal.js** or **PowerPoint**. Per-format
 tweaks use [quarto-prism](https://m.canouil.dev/quarto-prism/) attributes (`revealjs:…`, `pptx:…`).
 
+Three format families share one markup, so a deck changes look by changing its `format:` lines:
+
+| Formats | Starter | Look |
+|---|---|---|
+| `epa-revealjs`, `epa-pptx` (+ `epa-clean-revealjs`) | `template.qmd` | the EPA Office of Water master |
+| `wireframe-revealjs`, `wireframe-pptx` | `wireframe.qmd` | content-first drafts: greys, outlines, placeholder slots for figures and logos |
+| `epa-modern-revealjs`, `epa-modern-pptx` | `modern.qmd` | modern EPA; colours, fonts, hero, logo and footer set in YAML |
+
 ## Use
 
-Start a new deck from a release of this template (drop `@v0.2.0` to take the tip of `main`):
+Start a new deck from a release of this template (drop `@v0.3.0` to take the tip of `main`):
 
 ```sh
-quarto use template seanthimons/quarto_templates@v0.2.0
+quarto use template seanthimons/quarto_templates@v0.3.0
 ```
 
 To add only the formats to an existing project, install the extensions:
 
 ```sh
-quarto add seanthimons/quarto_templates@v0.2.0
+quarto add seanthimons/quarto_templates@v0.3.0
 ```
 
 Or copy `_extensions/` (and `_quarto.yml`, `AGENTS.md`, `scripts/`) into an existing folder. Either way, set:
@@ -33,7 +41,14 @@ scripts/preview.sh deck.qmd               # both formats + PNG contact sheets fo
 ```
 
 `template.qmd` shows every component. [AGENTS.md](AGENTS.md) is the authoring guide: components,
-prism usage, and pptx limits.
+prism usage, pptx limits, wireframe slots, and the `epa-modern:` theme keys. For
+`epa-modern-pptx` with a non-default theme, write a matching PowerPoint theme first:
+
+```sh
+quarto pandoc lua _extensions/epa-modern/pptx-theme.lua deck.qmd   # then set reference-doc: deck-theme.pptx
+```
+
+`scripts/preview.sh -f wireframe deck.qmd` (or `-f epa-modern`) previews the other families.
 
 Requires Quarto >= 1.9.38. `scripts/preview.sh` also needs LibreOffice, Chrome or Chromium,
 poppler (`pdftoppm`), and ImageMagick.
@@ -45,8 +60,11 @@ pre-commit secret scan is inactive until you run `pre-commit install` once in ea
 ## Checks and releases
 
 The **Render check** workflow renders `template.qmd` to `epa-revealjs`, `epa-pptx` and
-`epa-clean-revealjs` on every pull request and push to `main`. It fails on a render error or on
-any `[epa]` or `[prism]` warning, and uploads the rendered decks as an artifact.
+`epa-clean-revealjs`, `wireframe.qmd` and `modern.qmd` to both of their formats, and
+`tests/modern-custom.qmd` (a non-default `epa-modern` theme, after running `pptx-theme.lua`) on
+every pull request and push to `main`. It fails on a render error, on any `[epa]` or `[prism]`
+warning, if the reference .pptx files differ from `scripts/build-reference.lua`'s output, or if the
+two `components.lua` copies differ. It uploads the rendered decks as an artifact.
 
 To release:
 
@@ -57,8 +75,8 @@ To release:
    (`gh workflow run release.yaml -f dry-run=false`) to create tag `vX.Y.Z` and a GitHub release
    with generated notes.
 
-Release tags follow the `epa` extension's version. `epa-clean` ships in the same release but keeps
-its own `version:` in `_extensions/epa-clean/_extension.yml`.
+Release tags follow the `epa` extension's version. `epa-clean`, `wireframe` and `epa-modern` ship
+in the same release but keep their own `version:` in their `_extension.yml`.
 
 `quarto use template` and `quarto add` download the repo archive without signing in, so the
 repo must stay public.

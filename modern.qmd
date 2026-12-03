@@ -1,0 +1,146 @@
+---
+title: "Presentation Title"
+subtitle: "Subtitle goes here"
+author:
+  - name: Sean Thimons
+    affiliations: Physical Scientist, U.S. Environmental Protection Agency
+date: 2026-01-01
+date-format: "[Meeting name ·] MMMM YYYY"
+format:
+  epa-modern-revealjs: default
+  epa-modern-pptx: default
+# The look, set once for both formats. Every key is optional. Quote hex colours: a bare
+# # starts a YAML comment. After changing anything here, refresh the PowerPoint theme:
+#   quarto pandoc lua _extensions/epa-modern/pptx-theme.lua modern.qmd
+# and set `reference-doc: modern-theme.pptx` under `epa-modern-pptx:` (see AGENTS.md).
+epa-modern:
+  preset: forest           # forest | water | slate | sunrise | night
+  # colors:
+  #   primary: "#00673E"   # rules, bullets, numbers, links
+  #   secondary: "#0B6E99"
+  #   accent: "#E7A33E"
+  #   background: "#FFFFFF"
+  #   hero: "#00673E"      # title, section and {.inverse} slides
+  hero: gradient           # solid | gradient | image (with hero-image: path)
+  title-style: rule        # rule | band | plain
+  # fonts:                 # Public Sans and JetBrains Mono ship inside the template, so
+  #   heading: "Public Sans" # they work offline. Other choices: Aptos, Calibri, Arial,
+  #   body: "Public Sans"    # Segoe UI, Verdana, Tahoma, Georgia, Cambria, Times New Roman
+  #   code: "JetBrains Mono" # (code: Consolas, Courier New).
+  #   pptx: "Aptos"          # PowerPoint font: must be installed with Office
+  logo: epa                # epa | none | path/to/logo.png
+  footer: "Office of Water"
+---
+
+## Disclaimer
+
+**Disclaimer:** The views expressed in this presentation are those of the author and do not necessarily reflect the views or policies of the U.S. Environmental Protection Agency. Mention of trade names or commercial products does not constitute endorsement or recommendation for use. This presentation may contain preliminary findings and conclusions subject to revision following EPA's quality assurance review.
+
+## A content slide
+
+- Titles sit top left over a short rule in the primary colour
+- Colours, fonts, hero style and logo come from the `epa-modern:` YAML block
+- The footer and logo come from the theme, too
+
+::: notes
+Speaker notes go in a `notes` div. They become PowerPoint notes and reveal.js speaker view notes.
+:::
+
+## Two columns
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.epa-box}
+[Leads]{.epa-label}
+
+U.S. EPA, Office of Wastewater Management
+:::
+:::
+::: {.column width="50%"}
+::: {.epa-box}
+[Partners]{.epa-label}
+
+State consortia and partners
+:::
+:::
+::::
+
+## Cards
+
+::: {.cards revealjs:cols="3" pptx:cols="2"}
+::: card
+### Look it up
+Identity, lists, physchem, hazard, exposure, bioactivity.
+:::
+::: {.card .accent}
+### Compare it
+Side-by-side hazard profiles with source authority visible.
+:::
+::: card
+### Script it
+The same data, programmatically and reproducibly.
+:::
+:::
+
+## Stat tiles
+
+::: {.stats revealjs:cols="3" pptx:cols="1"}
+::: stat
+[**1.38M**]{.stat-value} chemical substances
+:::
+::: stat
+[**~500**]{.stat-value} curated lists
+:::
+::: stat
+[**4**]{.stat-value} API data domains
+:::
+:::
+
+## Numbered steps
+
+::: steps
+1. Know the provenance of every value.
+2. Treat results as screening-level.
+3. Document assumptions, versions, and dates.
+:::
+
+## A flow
+
+::: flow
+1. Candidate list
+2. Resolve IDs
+3. Pull data
+4. Screen & rank
+5. Report
+:::
+
+## A ladder
+
+::: ladder
+1. One facility
+2. One watershed
+3. One state
+4. One region
+5. The nation
+:::
+
+## Code and a plot
+
+```{r}
+#| echo: true
+#| output-location: column
+#| fig-width: 7
+#| fig-height: 5
+library(tidyverse)
+
+mtcars |>
+  ggplot(aes(wt, mpg)) +
+  geom_point(colour = "#00673E", size = 3) +
+  theme_minimal(base_size = 16)
+```
+
+# Section break
+
+## Questions? {.inverse}
+
+Sean Thimons · thimons.sean@epa.gov

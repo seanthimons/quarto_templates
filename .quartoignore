@@ -6,3 +6,7 @@ _preview/
 # authoring guide, so re-include them.
 !AGENTS.md
 !CLAUDE.md
+
+# Maintainer-only: the parametric theme test deck and the reference .pptx builder.
+tests/
+scripts/build-reference.lua

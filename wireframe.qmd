@@ -1,0 +1,101 @@
+---
+title: "Presentation Title"
+subtitle: "Subtitle goes here"
+author:
+  - name: Sean Thimons
+    affiliations: Physical Scientist, U.S. Environmental Protection Agency
+date: 2026-01-01
+date-format: "[Meeting name ·] MMMM YYYY"
+# Draft the content here, then change these two lines to epa-* or epa-modern-*.
+format:
+  wireframe-revealjs: default
+  wireframe-pptx: default
+---
+
+## The question
+
+- One slide, one point: write the takeaway as the title
+- Three to five bullets that support it
+- Pictures come later: mark where they go with a slot
+
+::: notes
+Speaker notes go in a `notes` div. They become PowerPoint notes and reveal.js speaker view notes.
+:::
+
+## A figure slot
+
+::: {.figure-slot aspect="16/9"}
+Map of sampling sites, coloured by detection frequency
+:::
+
+## Text beside a figure
+
+:::: {.columns}
+::: {.column width="45%"}
+- What the figure shows
+- The one number to remember
+- What it means for the audience
+:::
+::: {.column width="55%"}
+::: {.chart-slot aspect="4/3"}
+Detections by state
+:::
+:::
+::::
+
+## Partners
+
+A slot can also be inline, for a row of logos:
+
+[State agency]{.logo-slot} [University lab]{.logo-slot} [Utility partner]{.logo-slot} [Non-profit]{.logo-slot}
+
+::: notes
+PowerPoint places one picture per column, so inline slots become text there: [Logo: State agency].
+:::
+
+## Cards
+
+::: {.cards revealjs:cols="3" pptx:cols="2"}
+::: card
+### Look it up
+Identity, lists, physchem, hazard, exposure, bioactivity.
+:::
+::: card
+### Compare it
+Side-by-side hazard profiles with source authority visible.
+:::
+::: card
+### Script it
+The same data, programmatically and reproducibly.
+:::
+:::
+
+## Stat tiles
+
+::: {.stats revealjs:cols="3" pptx:cols="1"}
+::: stat
+[**1.38M**]{.stat-value} chemical substances
+:::
+::: stat
+[**~500**]{.stat-value} curated lists
+:::
+::: stat
+[**4**]{.stat-value} API data domains
+:::
+:::
+
+## A flow
+
+::: flow
+1. Candidate list
+2. Resolve IDs
+3. Pull data
+4. Screen & rank
+5. Report
+:::
+
+# Section break
+
+## Questions? {.inverse}
+
+Name · email@epa.gov

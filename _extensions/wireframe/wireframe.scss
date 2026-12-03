@@ -1,0 +1,386 @@
+/*-- scss:defaults --*/
+// Wireframe: content first. Greys only, the system's own fonts (nothing downloaded), outlines
+// instead of fills. Same classes as the EPA themes; placeholder slots show where pictures go.
+$w-ink: #1A1A1A;
+$w-muted: #6E6E6E;     // 5.1:1 on white
+$w-line: #8A8A8A;
+$w-rule: #CFCFCF;
+$w-fill: #F4F4F4;
+$w-hero: #E9E9E9;
+
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+$presentation-font-size-root: 36px;
+$presentation-line-height: 1.4;
+$presentation-heading-font: $font-family-sans-serif;
+$presentation-heading-color: $w-ink;
+$presentation-heading-font-weight: 700;
+$presentation-heading-line-height: 1.1;
+$presentation-heading-letter-spacing: normal;
+$presentation-heading-text-transform: none;
+$presentation-h2-font-size: 60px;
+$presentation-h3-font-size: 36px;
+$presentation-slide-text-align: left;
+$body-bg: #FFFFFF;
+$body-color: $w-ink;
+$link-color: $w-ink;
+$code-block-bg: $w-fill;
+$code-block-border-color: transparent;
+$code-block-font-size: 20px;
+
+$text-sm: 27px;
+
+/*-- scss:rules --*/
+.reveal .slides > section:not(#title-slide),
+.reveal .slides > section > section:not(#title-slide) {
+  height: 1080px !important;
+  width: 1920px;
+  top: 0 !important;
+  padding: 88px 120px 160px 120px !important;
+  box-sizing: border-box;
+}
+.reveal .slides > section.stack:not(#title-slide) { padding: 0 !important; }
+
+// Frame: dashed LOGO slot and footer placeholder, moved into the slide box by wireframe.lua.
+// On grey (hero) slides the logo slot moves top left; reveal.js copies each slide's
+// data-state onto body.reveal-viewport.
+.reveal .slides > .w-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 10;
+  pointer-events: none;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 120px;
+    right: 120px;
+    bottom: 112px;
+    border-top: 1px solid $w-rule;
+  }
+}
+.w-logo {
+  position: absolute;
+  left: 120px;
+  bottom: 44px;
+  width: 140px;
+  height: 48px;
+  border: 2px dashed $w-line;
+  color: $w-muted;
+  font: 700 16px/44px $font-family-sans-serif;
+  letter-spacing: .12em;
+  text-align: center;
+  box-sizing: border-box;
+}
+.w-footer {
+  position: absolute;
+  left: 290px;
+  bottom: 44px;
+  color: $w-muted;
+  font: 24px/48px $font-family-sans-serif;
+}
+.reveal-viewport.w-hero .reveal .slides > .w-frame::before { display: none; }
+.reveal-viewport.w-hero .w-logo { top: 84px; bottom: auto; width: 220px; height: 72px; line-height: 68px; }
+.reveal-viewport.w-hero .w-footer { left: 120px; }
+.reveal-viewport.w-title .reveal .slide-number { display: none !important; }
+
+.reveal .slide-number {
+  background: transparent;
+  color: $w-muted;
+  font-size: 24px;
+  bottom: 48px !important;
+  right: 120px !important;
+}
+.reveal .footer { display: none; }
+
+// Titles: a short grey rule where a themed deck puts its title treatment.
+.reveal .slides section:not(#title-slide) > h2 {
+  margin: 0 0 48px;
+  max-width: 1600px;
+  &::after {
+    content: "";
+    display: block;
+    width: 96px;
+    height: 6px;
+    background: $w-line;
+    margin-top: 24px;
+  }
+}
+.reveal .slides section h3 { font-size: 36px; }
+
+.reveal p, .reveal li { max-width: 62ch; }
+.reveal .cards p, .reveal .cards li, .reveal .stats p, .reveal .flow li, .reveal .ladder li,
+.reveal .columns p, .reveal .columns li { max-width: none; }
+.reveal ul, .reveal ol { margin-left: 1.1em; }
+.reveal li { margin: .25em 0; }
+.reveal a { color: $w-ink; text-decoration: underline; }
+
+.reveal .slides section img.r-stretch,
+.reveal .slides section .r-stretch {
+  height: auto !important;
+  width: auto !important;
+  max-width: 100%;
+  max-height: 680px;
+  display: block;
+  margin: 0 auto;
+}
+.reveal .columns { gap: 0; }
+.reveal .columns > .column { box-sizing: border-box; }
+.reveal .columns > .column + .column { padding-left: 64px; }
+
+// Hero field: title slide, `# Section` slides, `{.inverse}` slides (light grey).
+#title-slide {
+  text-align: left;
+  height: 1080px !important;
+  width: 1920px;
+  top: 0 !important;
+  padding: 330px 120px 140px !important;
+  box-sizing: border-box;
+  .title { font-size: 96px; line-height: 1.05; max-width: 1560px; margin: 0; color: $w-ink; }
+  .subtitle { color: $w-muted; font-size: 40px; font-weight: 400; margin: 32px 0 0; }
+  .quarto-title-authors { justify-content: flex-start; margin: 72px 0 0; }
+  .quarto-title-author { padding: 0; }
+  .quarto-title-author-name { font-weight: 700; font-size: $text-sm; }
+  .quarto-title-affiliation, .date { color: $w-muted; font-size: $text-sm; margin: 4px 0 0; }
+}
+.reveal .slides section.level1[data-state~="w-hero"]:not(#title-slide) { text-align: left; }
+.reveal .slides section.level1[data-state~="w-hero"]:not(#title-slide) h1 {
+  margin: 400px 0 0;
+  font-size: 120px;
+  line-height: 1;
+  text-align: left;
+}
+.reveal .slides section[data-state~="w-hero"]:not(#title-slide) > h2 { padding-top: 140px; }
+
+// ---------------------------------------------------------------------------
+// Placeholder slots
+// ---------------------------------------------------------------------------
+// Div: a dashed box at --slot-aspect (wireframe.lua sets it) with a cross through it.
+.reveal div.slot {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  aspect-ratio: var(--slot-aspect, 1.7778);
+  border: 3px dashed $w-line;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), $w-rule calc(50% - 1px), $w-rule calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1px), $w-rule calc(50% - 1px), $w-rule calc(50% + 1px), transparent calc(50% + 1px)),
+    $w-fill;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  margin: 8px 0 24px;
+  text-align: center;
+  .slot-label {
+    background: #FFFFFF;
+    border: 2px solid $w-line;
+    padding: 4px 16px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: $w-muted;
+  }
+  .slot-text {
+    background: #FFFFFF;
+    padding: 6px 16px;
+    font-size: $text-sm;
+    line-height: 1.3;
+    max-width: 80%;
+    color: $w-ink;
+    p { margin: 0; max-width: none; }
+  }
+}
+// A slot alone in a column or card fills it; inside a short card keep it modest.
+.reveal .card div.slot, .reveal .stat div.slot { margin: 12px 0; }
+// Span: an inline dashed chip, e.g. a row of partner logos.
+.reveal span.slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px dashed $w-line;
+  background: $w-fill;
+  padding: 10px 20px;
+  margin: 4px 8px 4px 0;
+  vertical-align: middle;
+  font-size: $text-sm;
+  .slot-label { font-size: 18px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: $w-muted; }
+}
+
+// ---------------------------------------------------------------------------
+// Components, drawn as outlines. Same markup as the EPA themes.
+// ---------------------------------------------------------------------------
+.reveal .small, .reveal .smaller { font-size: $text-sm; }
+.reveal .muted { color: $w-muted; }
+.reveal .lead { font-weight: 700; }
+.reveal .center { text-align: center; }
+.reveal .accent { text-decoration: underline; text-decoration-style: wavy; text-decoration-color: $w-line; }
+
+.reveal :not(pre) > code { background: $w-fill; padding: .05em .3em; font-size: .85em; }
+
+.reveal .epa-box { border: 2px solid $w-rule; padding: 24px 32px; }
+.reveal .epa-label {
+  display: block;
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: $w-muted;
+  margin-bottom: 8px;
+}
+.reveal .pill {
+  display: inline-block;
+  border: 2px solid $w-line;
+  border-radius: 999px;
+  padding: .05em .7em;
+  font-size: .7em;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.reveal .pill.amber { border-style: dashed; }
+
+.reveal table { font-size: $text-sm; border-collapse: collapse; }
+.reveal table th { border-bottom: 2px solid $w-ink; }
+.reveal table td { border-bottom: 1px solid $w-rule; }
+
+.reveal .cards,
+.reveal .stats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 36px;
+  margin: 8px 0 32px;
+  align-items: stretch;
+}
+.reveal .card,
+.reveal .stat {
+  border: 2px solid $w-rule;
+  padding: 28px 32px;
+  font-size: $text-sm;
+  line-height: 1.4;
+  min-width: 0;
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
+  .card-title, h3, h4 { font-size: 36px; font-weight: 700; line-height: 1.15; margin: 0 0 12px; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 8px 0 8px 1.1em; padding: 0; }
+  img { max-width: 100%; }
+}
+.reveal .card.accent { border-color: $w-line; border-width: 2px 2px 2px 8px; }
+.reveal .card.plain { border: 0; padding: 0; }
+.reveal .stat { display: flex; flex-direction: column; justify-content: flex-end; color: $w-muted; }
+.reveal .stat-value { display: block; font-size: 72px; font-weight: 700; line-height: 1; color: $w-ink; margin-bottom: 12px; }
+
+.reveal .steps > ol {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  > li {
+    counter-increment: step;
+    position: relative;
+    max-width: none;
+    padding: 0 0 0 96px;
+    margin: 0 0 28px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    &::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 60px;
+      height: 60px;
+      border: 2px solid $w-ink;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: $text-sm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+.reveal .steps.panels > ol > li {
+  border: 2px solid $w-rule;
+  padding: 20px 28px 20px 112px;
+  font-size: $text-sm;
+  margin-bottom: 16px;
+  &::before { left: 28px; width: 52px; height: 52px; }
+}
+
+.reveal .flow > ol {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  gap: 64px;
+  margin: 24px 0 40px;
+  padding: 0;
+  > li {
+    flex: 1 1 0;
+    position: relative;
+    max-width: none;
+    border: 2px solid $w-ink;
+    font-weight: 700;
+    font-size: $text-sm;
+    padding: 36px 20px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    & + li::before {
+      content: "\2192";
+      position: absolute;
+      left: -64px;
+      width: 64px;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: center;
+      color: $w-muted;
+      font-weight: 400;
+      font-size: 36px;
+    }
+  }
+}
+
+.reveal .ladder > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  > li {
+    max-width: none;
+    border: 2px solid $w-line;
+    font-weight: 700;
+    font-size: $text-sm;
+    text-align: center;
+    padding: 14px 24px;
+    margin: 0;
+  }
+  @for $i from 1 through 5 {
+    > li:nth-child(#{$i}) { width: 40% + ($i - 1) * 12%; }
+  }
+  > li:nth-child(n+6) { width: 100%; }
+}
+
+.reveal div.sourceCode { border: 0; border-radius: 0; margin: 16px 0; }
+.reveal div.sourceCode.console,
+.reveal pre.console {
+  background: #262626;
+  border: none;
+  code, code span { color: #EDEDED !important; }
+}
+.reveal .console pre { margin: 0; }
+
+.reveal img.shadow { border: 2px solid $w-rule; }

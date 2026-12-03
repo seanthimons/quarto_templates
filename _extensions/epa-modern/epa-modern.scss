@@ -1,0 +1,462 @@
+/*-- scss:defaults --*/
+// epa-modern: every colour, font, radius and shadow is a CSS custom property (--m-*) that
+// epa-modern.lua writes from the deck's `epa-modern:` YAML block, so one compiled stylesheet
+// serves every theme. The Sass values below are only compile-time fallbacks (the `forest`
+// preset) for reveal's own Sass; the filter also overrides reveal's --r-* variables.
+$body-bg: #FFFFFF;
+$body-color: #13241B;
+$link-color: #00673E;
+$font-family-sans-serif: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+$font-family-monospace: "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+$presentation-font-size-root: 36px;
+$presentation-line-height: 1.4;
+$presentation-heading-font: $font-family-sans-serif;
+$presentation-heading-color: #13241B;
+$presentation-heading-font-weight: 700;
+$presentation-heading-line-height: 1.1;
+$presentation-heading-letter-spacing: -0.02em;
+$presentation-heading-text-transform: none;
+$presentation-h2-font-size: 64px;
+$presentation-h3-font-size: 36px;
+$presentation-slide-text-align: left;
+$code-block-font-size: 20px;
+$code-block-border-color: transparent;
+
+// Type scale: content slides use these three.
+$text-title: 64px;
+$text-body: 36px;
+$text-sm: 27px;
+
+/*-- scss:rules --*/
+// ---------------------------------------------------------------------------
+// Frame
+// ---------------------------------------------------------------------------
+.reveal-viewport { background: var(--m-background); }
+.reveal { color: var(--m-text); font-family: var(--m-font-body); font-variant-numeric: tabular-nums; }
+
+.reveal .slides > section:not(#title-slide),
+.reveal .slides > section > section:not(#title-slide) {
+  height: 1080px !important;
+  width: 1920px;
+  top: 0 !important;
+  padding: 88px 120px 160px 120px !important;
+  box-sizing: border-box;
+}
+.reveal .slides > section.stack:not(#title-slide) { padding: 0 !important; }
+
+// Logo + footer. epa-modern.lua adds the frame after the slides and a one-line script moves it
+// into `.reveal .slides`, so it scales with the slide and is laid out in slide pixels. On
+// content slides it sits bottom left over a hairline; on hero slides (title, sections,
+// .inverse) the logo moves top left in the hero text colour. reveal.js copies each slide's
+// data-state onto body.reveal-viewport.
+.reveal .slides > .m-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 10;
+  pointer-events: none;
+  font-family: var(--m-font-body);
+  &::before {
+    content: "";
+    position: absolute;
+    left: 120px;
+    right: 120px;
+    bottom: 112px;
+    height: 1px;
+    background: var(--m-rule);
+  }
+}
+.m-logo {
+  position: absolute;
+  left: 120px;
+  bottom: 48px;
+  height: 40px;
+  display: block;
+  color: var(--m-logo);
+  line-height: 0;
+  svg, img { height: 100%; width: auto; display: block; }
+}
+.m-footer {
+  position: absolute;
+  left: 275px;
+  bottom: 48px;
+  color: var(--m-muted);
+  white-space: nowrap;
+  font-size: 24px;
+  line-height: 40px;
+}
+// A custom logo has no fixed width: put the footer text on the right instead.
+.m-logo-image ~ .m-footer { left: auto; right: 240px; }
+.m-frame:not(:has(.m-logo)) .m-footer { left: 120px; }
+
+.reveal-viewport.m-hero .reveal .slides > .m-frame::before { display: none; }
+.reveal-viewport.m-hero .m-logo { color: var(--m-logo-hero); top: 84px; bottom: auto; height: 64px; }
+.reveal-viewport.m-hero .m-footer { color: var(--m-hero-muted); left: 120px; right: auto; }
+.reveal-viewport.m-title .m-logo { height: 84px; }
+.reveal-viewport.m-title .reveal .slide-number { display: none !important; }
+
+.reveal .slide-number {
+  background: transparent;
+  color: var(--m-muted);
+  font-family: var(--m-font-body);
+  font-size: 24px;
+  bottom: 48px !important;
+  right: 120px !important;
+}
+.reveal .slide-number a { color: inherit; text-decoration: none; }
+.reveal-viewport.m-hero .reveal .slide-number { color: var(--m-hero-muted); }
+.reveal .footer { display: none; }
+.reveal .progress { color: var(--m-primary); }
+.reveal .controls { color: var(--m-strong); }
+.reveal-viewport.m-hero .reveal .controls { color: var(--m-hero-text); }
+
+// ---------------------------------------------------------------------------
+// Type
+// ---------------------------------------------------------------------------
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 { font-family: var(--m-font-heading); color: var(--m-text); }
+
+// Slide titles. `title-style: rule` adds the short primary bar; `band` sets the title on a
+// full-width hero-coloured band (negative margins bleed it to the slide edges).
+.reveal .slides section:not(#title-slide) > h2 {
+  margin: -88px -120px 48px;
+  padding: 88px 120px var(--m-band-pad);
+  background: var(--m-band);
+  color: var(--m-band-text);
+  font-size: $text-title;
+  text-wrap: balance;
+  &::after {
+    content: "";
+    display: var(--m-rule-display);
+    width: 96px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--m-primary);
+    margin-top: 24px;
+  }
+}
+.reveal .slides section h3 { font-size: $text-body; color: var(--m-strong); letter-spacing: 0; }
+
+.reveal p, .reveal li { max-width: 62ch; }
+.reveal .cards p, .reveal .cards li, .reveal .stats p, .reveal .flow li, .reveal .ladder li,
+.reveal .columns p, .reveal .columns li { max-width: none; }
+.reveal ul, .reveal ol { margin-left: 1.1em; }
+.reveal li { margin: .25em 0; }
+.reveal ul li::marker { color: var(--m-primary); }
+.reveal ol li::marker { color: var(--m-strong); font-weight: 700; }
+.reveal a { color: var(--m-strong); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+.reveal strong { font-weight: 700; }
+
+.reveal .slides section img.r-stretch,
+.reveal .slides section .r-stretch {
+  height: auto !important;
+  width: auto !important;
+  max-width: 100%;
+  max-height: 680px;
+  display: block;
+  margin: 0 auto;
+}
+
+.reveal .columns { gap: 0; }
+.reveal .columns > .column { box-sizing: border-box; }
+.reveal .columns > .column + .column { padding-left: 64px; }
+
+// ---------------------------------------------------------------------------
+// Hero field: title slide, `# Section` slides, `{.inverse}` slides
+// ---------------------------------------------------------------------------
+#title-slide {
+  text-align: left;
+  height: 1080px !important;
+  width: 1920px;
+  top: 0 !important;
+  padding: 330px 120px 140px !important;
+  box-sizing: border-box;
+  color: var(--m-hero-text);
+  .title {
+    color: var(--m-hero-text);
+    font-size: 104px;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    max-width: 1560px;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .subtitle {
+    color: var(--m-hero-muted);
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.3;
+    max-width: 1300px;
+    margin: 36px 0 0;
+  }
+  .quarto-title-authors { justify-content: flex-start; margin: 80px 0 0; }
+  .quarto-title-author { padding: 0; }
+  .quarto-title-author-name { color: var(--m-hero-text); font-weight: 700; font-size: $text-sm; }
+  .quarto-title-affiliation { color: var(--m-hero-muted); font-size: $text-sm; margin: 4px 0 0; }
+  .date { color: var(--m-hero-muted); font-size: $text-sm; margin: 4px 0 0; }
+}
+
+.reveal .slides section[data-state~="m-hero"]:not(#title-slide) {
+  color: var(--m-hero-text);
+  h1, h2, h3, h4, strong { color: var(--m-hero-text); }
+  > h2 { background: transparent; color: var(--m-hero-text); margin: 140px 0 48px; padding: 0; }
+  > h2::after { background: var(--m-accent); display: block; }
+  a { color: var(--m-hero-text); }
+  li::marker { color: var(--m-hero-muted); }
+  .muted { color: var(--m-hero-muted); }
+  code { color: var(--m-hero-text); background: transparent; padding: 0; }
+  .card, .stat, .epa-box { background: rgba(255, 255, 255, .1); color: var(--m-hero-text); box-shadow: none; }
+  .card-title, .stat-value, .lead, .epa-label { color: var(--m-hero-text); }
+}
+.reveal .slides section.level1[data-state~="m-hero"]:not(#title-slide) { text-align: left; }
+.reveal .slides section.level1[data-state~="m-hero"]:not(#title-slide) h1 {
+  margin: 360px 0 0;
+  text-align: left;
+  max-width: 1560px;
+  font-size: 128px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.reveal .m-secnum {
+  display: block;
+  font-size: 40px;
+  letter-spacing: .08em;
+  font-weight: 700;
+  color: var(--m-hero-muted);
+  margin-bottom: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+// ---------------------------------------------------------------------------
+// Components. Same markup as the `epa` theme; each degrades to plain text in pptx.
+// ---------------------------------------------------------------------------
+.reveal .small, .reveal .smaller { font-size: $text-sm; }
+.reveal .muted { color: var(--m-muted); }
+.reveal .lead { color: var(--m-strong); font-weight: 700; font-size: 1.1em; }
+.reveal .center { text-align: center; }
+.reveal .accent { color: var(--m-strong); background: linear-gradient(transparent 62%, color-mix(in srgb, var(--m-accent) 45%, transparent) 62%); }
+
+.reveal :not(pre) > code {
+  background: var(--m-surface);
+  color: var(--m-text);
+  border-radius: 6px;
+  padding: .05em .3em;
+  font-size: .85em;
+}
+
+.reveal .epa-box {
+  background: var(--m-surface);
+  border-left: 6px solid var(--m-primary);
+  border-radius: var(--m-radius);
+  padding: 28px 36px;
+}
+.reveal .epa-label {
+  display: block;
+  color: var(--m-strong);
+  font-weight: 700;
+  font-size: $text-sm;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.reveal .pill {
+  display: inline-block;
+  background: var(--m-primary);
+  color: var(--m-on-primary);
+  border-radius: 999px;
+  padding: .1em .75em;
+  font-size: .7em;
+  font-weight: 700;
+  letter-spacing: .04em;
+  vertical-align: middle;
+}
+.reveal .pill.amber { background: var(--m-accent); color: var(--m-on-accent); }
+
+.reveal table { font-size: $text-sm; border-collapse: collapse; }
+.reveal table th { color: var(--m-text); font-weight: 700; border-bottom: 3px solid var(--m-primary); }
+.reveal table td { border-bottom: 1px solid var(--m-rule); }
+
+// Cards and stat tiles
+.reveal .cards,
+.reveal .stats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 36px;
+  margin: 8px 0 32px;
+  align-items: stretch;
+}
+.reveal .card,
+.reveal .stat {
+  background: var(--m-surface);
+  border-radius: var(--m-radius);
+  box-shadow: var(--m-shadow);
+  padding: 32px 36px;
+  font-size: $text-sm;
+  line-height: 1.4;
+  color: var(--m-text);
+  min-width: 0;
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
+  .card-title, h3, h4 {
+    color: var(--m-strong);
+    font-size: $text-body;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+  }
+  p { margin: 10px 0; }
+  ul, ol { margin: 8px 0 8px 1.1em; padding: 0; }
+  li { margin: 6px 0; }
+  table { margin: 12px 0; }
+  img { max-width: 100%; }
+  .pill { margin-bottom: 8px; }
+}
+.reveal .card.accent { box-shadow: inset 0 6px 0 var(--m-accent), var(--m-shadow); }
+.reveal .card.plain { background: transparent; box-shadow: none; padding: 0; }
+.reveal .stat { display: flex; flex-direction: column; justify-content: flex-end; color: var(--m-muted); }
+.reveal .stat-value {
+  display: block;
+  font-family: var(--m-font-heading);
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--m-strong);
+  margin-bottom: 14px;
+}
+
+// Numbered steps
+.reveal .steps > ol {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  > li {
+    counter-increment: step;
+    position: relative;
+    max-width: none;
+    padding: 0 0 0 96px;
+    margin: 0 0 28px;
+    min-height: 64px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    &::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--m-primary);
+      color: var(--m-on-primary);
+      font-weight: 700;
+      font-size: $text-sm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+.reveal .steps.panels > ol > li {
+  background: var(--m-surface);
+  border-radius: var(--m-radius);
+  box-shadow: var(--m-shadow);
+  padding: 24px 32px 24px 120px;
+  font-size: $text-sm;
+  margin-bottom: 18px;
+  &::before { left: 32px; width: 56px; height: 56px; }
+}
+
+// Flow: stages joined by arrows
+.reveal .flow > ol {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  gap: 64px;
+  margin: 24px 0 40px;
+  padding: 0;
+  > li {
+    flex: 1 1 0;
+    position: relative;
+    max-width: none;
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+    border-radius: var(--m-radius);
+    box-shadow: var(--m-shadow);
+    font-weight: 700;
+    font-size: $text-sm;
+    line-height: 1.3;
+    padding: 40px 20px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    &:nth-child(even) { background: var(--m-secondary); color: var(--m-on-secondary); }
+    & + li::before {
+      content: "\2192";
+      position: absolute;
+      left: -64px;
+      width: 64px;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: center;
+      color: var(--m-muted);
+      font-weight: 400;
+      font-size: $text-body;
+    }
+  }
+}
+
+// Ladder: widening bars on a ramp from primary to surface, narrow/specific first
+.reveal .ladder > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  > li {
+    max-width: none;
+    font-weight: 700;
+    font-size: $text-sm;
+    text-align: center;
+    padding: 16px 24px;
+    margin: 0;
+    border-radius: calc(var(--m-radius) / 2);
+  }
+  @for $i from 1 through 5 {
+    > li:nth-child(#{$i}) { width: 40% + ($i - 1) * 12%; background: var(--m-ramp-#{$i}); color: var(--m-on-ramp-#{$i}); }
+  }
+  > li:nth-child(n+6) { width: 100%; background: var(--m-ramp-5); color: var(--m-on-ramp-5); }
+}
+
+// Code
+.reveal div.sourceCode pre code,
+.reveal pre code { font-size: $code-block-font-size; font-family: var(--m-font-code); }
+.reveal code, .reveal pre { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.reveal div.sourceCode {
+  background: var(--m-code-bg);
+  border: 0;
+  border-radius: var(--m-radius);
+  margin: 16px 0;
+}
+.reveal div.sourceCode pre { background: transparent; }
+.reveal div.sourceCode pre code { color: var(--m-code-text); }
+.reveal div.sourceCode.console,
+.reveal pre.console {
+  background: var(--m-console);
+  border: none;
+  code, code span { color: #E8EEEA !important; }
+}
+.reveal .console pre { margin: 0; }
+
+.reveal img.shadow { border-radius: calc(var(--m-radius) / 2); box-shadow: 0 16px 40px rgba(0, 0, 0, .14); }
