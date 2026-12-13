@@ -1,7 +1,9 @@
 # EPA slides: authoring guide for agents
 
 One `.qmd` file renders to an EPA Office of Water deck as reveal.js (HTML) or PowerPoint (pptx).
-Each format extension lives in `_extensions/<name>/` and bundles
+`epa-modern` also renders papers (HTML page and PDF), and `manuscript` a journal manuscript (PDF
+and Word), so a project can grow from a deck to a paper.
+Each format extension lives in `_extensions/<name>/` and, except `manuscript`, bundles
 [quarto-prism](https://m.canouil.dev/quarto-prism/) for per-format attributes.
 
 | Formats | Starter deck | Use for |
@@ -10,6 +12,8 @@ Each format extension lives in `_extensions/<name>/` and bundles
 | `epa-clean-revealjs` | (use `template.qmd`) | a quieter reveal.js frame; pptx stays `epa-pptx` |
 | `wireframe-revealjs`, `wireframe-pptx` | `wireframe.qmd` | content-first drafts: greys, outlines, placeholder slots |
 | `epa-modern-revealjs`, `epa-modern-pptx` | `modern.qmd` | a modern EPA look with colours, fonts and logo set in YAML |
+| `epa-modern-html`, `epa-modern-typst` | `deck-to-paper/` | the project's paper, as a web page and a PDF, in the same theme |
+| `manuscript-typst`, `manuscript-docx` | `deck-to-paper/` | the same paper as a journal manuscript (PDF and Word) for submission |
 
 All of them take the same markup (components below), so a deck changes look by changing only the
 `format:` lines. Two exceptions: placeholder slots render only in the wireframe formats
@@ -66,6 +70,7 @@ It does not touch classes, and it does not handle image attributes.
 | `revealjs:` / `epa-revealjs:` | reveal.js (`epa-revealjs:` wins over `revealjs:`) |
 | `pptx:` / `epa-pptx:` | PowerPoint |
 | `slide:` | any HTML slide format |
+| `html:` / `typst:` | the paper formats (HTML page / PDF); `html:` does not match reveal.js |
 | `default:` | used only if no format-specific variant matched |
 | (none) | always, unless a prefixed variant of the same name matched |
 
@@ -254,6 +259,111 @@ epa-modern:
   accent1–6 primary, secondary, accent, surface, muted, rule. Editing the theme colours in
   PowerPoint recolours the deck.
 
+## Deck to paper (`epa-modern-html`, `epa-modern-typst`)
+
+A project often starts as a deck and ends as a paper. `deck-to-paper/` is the starter:
+
+```
+deck-to-paper/
+  _metadata.yml      authors, date, bibliography, execute defaults: shared by both files
+  references.bib
+  R/data.R           loads or simulates the data; defines the numbers the text quotes
+  R/fig-*.R, R/tbl-*.R   one file per figure or table
+  slides.qmd         epa-modern-revealjs + epa-modern-pptx
+  paper.qmd          epa-modern-html + epa-modern-typst (PDF), manuscript-typst + manuscript-docx
+```
+
+- **Share the evidence, not the prose.** Slides and paper are separate files, because a slide
+  bullet is not a paragraph. Data, figures, tables, numbers, citations and authors are shared.
+- Share code with knitr's `file:` chunk option. Both files run the same R file, so their numbers
+  cannot drift:
+
+  ````markdown
+  ```{r}
+  #| label: fig-detections
+  #| fig-cap: "Share of samples with a detection, by region."
+  #| file: R/fig-detections.R
+  ```
+  ````
+
+  Do not use `{{< embed >}}`: in pptx it keeps only the caption and drops the figure or table.
+- In slides, give figure and table chunks labels without the `fig-`/`tbl-` prefix (slides
+  have no cross-references). A prefixed label makes pptx warn
+  `FloatRefTargets require a single image` and can lose the picture.
+- Inline values (`` `r n_sites` ``) work in the body. They do not work in YAML (`abstract:`),
+  which is evaluated before the setup chunk runs.
+- Speaker notes (`::: notes`) are dropped from the paper formats. Use them as the first draft of
+  the paper's prose.
+- Folder metadata goes in `_metadata.yml`, never a nested `_quarto.yml`: that makes the folder
+  its own project, and it then cannot find the root `_extensions/`.
+- `reference-section-title: References` in `_metadata.yml` titles the bibliography in every
+  format. The deck ends with an explicit `## References` slide holding `::: {#refs}`, or pptx
+  splits the heading and the entries across two slides.
+
+Both paper formats read the `epa-modern:` block (colours, fonts, logo, footer).
+The HTML page adds a logo and footer bar, a hero-coloured title block, a table of contents and
+numbered sections. The PDF (Typst) has a hero title band with the logo, a running header with title
+and logo, and a footer with the footer text and page number. Settings for pages only:
+
+- **Prism prefixes** `html:` and `typst:` target the paper (`html:` never matches reveal.js), e.g.
+  `::: {.cards html:cols="3" typst:cols="3"}`.
+- **Components.** The HTML page styles every component as reveal.js does. In the PDF:
+
+  | Markup | PDF (Typst) |
+  |---|---|
+  | `.cards`, `.stats` | a grid of tinted panels, `cols` columns (default 2) |
+  | `.card.accent` / `.card.plain` | amber top rule / no fill |
+  | `.stat-value`, `.pill`, `.pill.amber`, `.epa-box`, `.epa-label` | styled as in the deck |
+  | `:::: columns` | a grid; `width="60%"` columns keep their proportions |
+  | `.steps`, `.flow`, `.ladder` | a numbered list |
+  | text helpers (`.small`, `.muted`, …), `.shadow`, `.console` | ignored |
+
+- **Fonts.** The PDF embeds the bundled Public Sans and JetBrains Mono from
+  `_extensions/epa-modern/fonts/ttf/` (static TTFs: Typst cannot read woff2 and uses only the
+  thinnest instance of a variable font). An Office font in `fonts:` must be installed on the
+  machine that renders the PDF; Typst falls back to Public Sans otherwise. `fonts: google` does
+  not apply to the PDF.
+- The PDF is US Letter with 1in margins; `papersize:` and `margin:` are ignored. A custom `logo`
+  must be a relative path inside the project (Typst refuses absolute and `../` paths), or the PDF
+  shows no logo and the log warns.
+- `radius` applies to both paper formats and `shadow` to the HTML page. `hero` gradients and
+  images, `title-style`, `content-image` and `section-numbers` are deck-only.
+- Render: `quarto render deck-to-paper/paper.qmd --to epa-modern-typst` (or `epa-modern-html`).
+  `scripts/preview.sh` does not handle the paper formats; open the PDF or HTML.
+- A non-default `epa-modern:` block in `_metadata.yml` changes slides and paper together, but the
+  pptx still needs its own theme (`pptx-theme.lua`, see above). That tool reads only the deck's
+  front matter, so put the `epa-modern:` block in `slides.qmd` and copy it into `paper.qmd`, or
+  the pptx render warns that its reference doc is stale.
+
+## Journal manuscript (`manuscript-typst`, `manuscript-docx`)
+
+The same `paper.qmd` also renders a journal-neutral manuscript for first submission: a PDF and a
+Word file, single column, double spaced, line numbers, page numbers, US Letter, 1in margins.
+The EPA-styled paper formats stay for internal review, reports and preprints.
+
+- **Title page.** Title, subtitle and date, then authors with superscript affiliation numbers,
+  the numbered affiliations, the corresponding author, the abstract and `keywords:`. The body
+  starts on page 2. The corresponding author is every author with `corresponding: true`; if
+  none is marked, every author with an `email`.
+- **Citation style.** Set `csl:` to the journal's CSL file (from the Zotero Style Repository).
+  Both formats use pandoc's citeproc, so the PDF and the Word file cite alike. The default is
+  Chicago author-date.
+- **Components are flattened**: cards, columns, boxes, steps, flows and ladders become plain
+  paragraphs and lists, `.stats` becomes a bullet list, card `###` titles stay headings,
+  `::: notes` are dropped. Prism attributes and the `epa-modern:` block are ignored.
+- **Output name.** `manuscript-typst` and `epa-modern-typst` both write `paper.pdf`, so give the
+  manuscript formats their own `output-file:` (the starter uses `paper-manuscript`).
+- PDF: Libertinus Serif 12pt (embedded in Quarto's Typst). Change it with `mainfont:` (the font
+  must be installed where the PDF is rendered) and the spacing with `linestretch:` (default 2).
+  Sections are not numbered; set `number-sections: true` if the journal wants numbers.
+- Word: Times New Roman 12pt from `_extensions/manuscript/manuscript-reference.docx`. Pandoc's
+  docx writer shows only author names, which is why the filter builds the title page itself.
+- Put sections a journal asks for (disclaimer, data availability, funding, author contributions)
+  in the text as `# Heading {.unnumbered}`. The starter has the standard EPA disclaimer.
+- Not included: figures and tables at the end of the manuscript, a running head, ORCID icons,
+  LaTeX. Add them when a journal requires them.
+- Render: `quarto render deck-to-paper/paper.qmd --to manuscript-typst` (or `manuscript-docx`).
+
 ## Executable code
 
 Chunk options go in `#|` comments at the top of a chunk, or under `execute:` in the YAML for the
@@ -305,9 +415,9 @@ from HTML documents: code, messages and warnings are hidden unless you turn them
 - `wireframe` and `epa-modern` share `components.lua` (grid and pptx layout logic, copied from
   `epa.lua` plus a picture-count check). Each extension ships an identical copy; CI fails if they
   differ. `epa.lua` and `epa-clean.lua` keep their own copies, which CI does not compare.
-- `wireframe-reference.pptx` and `modern-reference.pptx` are generated from pandoc's default
-  reference doc by `quarto pandoc lua scripts/build-reference.lua`. Edit that script, not the
-  .pptx files, and commit its output. CI rebuilds them and fails if they changed. Rebuild them
+- `wireframe-reference.pptx`, `modern-reference.pptx` and `manuscript-reference.docx` are
+  generated from pandoc's default reference docs by `quarto pandoc lua scripts/build-reference.lua`.
+  Edit that script, not the .pptx/.docx files, and commit its output. CI rebuilds them and fails if they changed. Rebuild them
   too after changing the default theme in `_extensions/epa-modern/theme.lua`.
 - `epa-modern` theme logic lives in `theme.lua` (presets, derived colours, contrast checks), and
   both the filter and `pptx-theme.lua` use it. Keep the stamp list in `theme.lua` in step with
@@ -318,5 +428,12 @@ from HTML documents: code, messages and warnings are hidden unless you turn them
   `@fontsource-variable/jetbrains-mono` 5.3.0 packages (variable weight, woff2), with their
   licences in `fonts/OFL-*.txt`. A font list change goes in `M.FONTS` in `theme.lua` and, for a
   bundled font, `BUNDLED_FONTS` in `epa-modern.lua`.
+- The paper formats: `epa-modern-doc.scss` styles the HTML page from the same `--m-*` CSS
+  variables as the deck. For Typst, `epa-modern.lua` writes the theme as `#let m-theme = (...)`
+  plus `epa-paper.typ` (the component functions and `epa-paper()`) into the header, and
+  `typst-show.typ` (a copy of Quarto's show partial) calls `epa-paper()`. Quarto places
+  header-includes before the show partial, which is why the functions live there. The static
+  TTFs in `fonts/ttf/` are Public Sans 2.001 (uswds/public-sans) and JetBrains Mono 2.304,
+  same licences.
 - Pandoc copies media from a reference doc only when the file name starts with `image`
   (`ppt/media/image*.png`).

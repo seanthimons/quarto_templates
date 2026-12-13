@@ -3,9 +3,10 @@
 ---
 ---   quarto pandoc lua scripts/build-reference.lua
 ---
---- Writes _extensions/wireframe/wireframe-reference.pptx and
---- _extensions/epa-modern/modern-reference.pptx. Run it after changing this file or
---- _extensions/epa-modern/theme.lua defaults, and commit both outputs.
+--- Writes _extensions/wireframe/wireframe-reference.pptx,
+--- _extensions/epa-modern/modern-reference.pptx and (from pandoc's reference.docx)
+--- _extensions/manuscript/manuscript-reference.docx. Run it after changing this file or
+--- _extensions/epa-modern/theme.lua defaults, and commit all three outputs.
 ---
 --- Why pandoc's default: it already has every layout name pandoc's pptx writer looks for and
 --- a notes master with a slide-number field, and its master and layouts use only theme
@@ -330,5 +331,44 @@ local function write_modern()
   print("wrote " .. out .. " (stamp " .. theme.stamp .. ")")
 end
 
+-- Journal manuscript (docx): pandoc's default reference.docx (12pt body) with Times New Roman,
+-- double spacing, continuous line numbers, a centred page number, US Letter, 1in margins.
+-- Pandoc keeps the reference doc's last sectPr (page setup, line numbers, footer reference).
+local FOOTER = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+  .. '<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+  .. '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>'
+  .. '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'
+  .. '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
+  .. '</w:p></w:ftr>'
+
+local function write_manuscript()
+  local docx = pandoc.pipe("quarto", { "pandoc", "--print-default-data-file", "reference.docx" }, "")
+  local entries = {}
+  for _, entry in ipairs(pandoc.zip.Archive(docx).entries) do
+    local path, contents = entry.path, entry:contents()
+    if path == "word/theme/theme1.xml" then
+      -- Styles name theme fonts (body: minor, headings: major), so set the font here.
+      contents = sub1(contents, '<a:latin typeface="Aptos Display" panose="%d+"/>', '<a:latin typeface="Times New Roman"/>')
+      contents = sub1(contents, '<a:latin typeface="Aptos" panose="%d+"/>', '<a:latin typeface="Times New Roman"/>')
+    elseif path == "word/styles.xml" then
+      contents = sub1(contents, '<w:spacing w:after="200" />', '<w:spacing w:after="0" w:line="480" w:lineRule="auto" />')
+    elseif path == "word/document.xml" then
+      contents = sub1(contents, "<w:sectPr>", '<w:sectPr><w:footerReference w:type="default" r:id="rIdMsFooter" />'
+        .. '<w:pgSz w:w="12240" w:h="15840" /><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0" />'
+        .. '<w:lnNumType w:countBy="1" w:restart="continuous" />')
+    elseif path == "word/_rels/document.xml.rels" then
+      contents = sub1(contents, "</Relationships>", '<Relationship Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Id="rIdMsFooter" Target="footer1.xml" /></Relationships>')
+    elseif path == "[Content_Types].xml" then
+      contents = sub1(contents, "</Types>", '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml" /></Types>')
+    end
+    table.insert(entries, pandoc.zip.Entry(path, contents, 0))
+  end
+  table.insert(entries, pandoc.zip.Entry("word/footer1.xml", FOOTER, 0))
+  local out = pandoc.path.join({ repo, "_extensions", "manuscript", "manuscript-reference.docx" })
+  tool.write_file(out, pandoc.zip.Archive(entries):bytestring())
+  print("wrote " .. out)
+end
+
 write_wireframe()
 write_modern()
+write_manuscript()

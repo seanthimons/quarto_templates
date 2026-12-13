@@ -1,0 +1,80 @@
+---
+title: "PFAS in source water"
+subtitle: "Pilot monitoring results"
+format:
+  epa-modern-revealjs: default
+  epa-modern-pptx: default
+---
+
+```{r}
+#| label: setup
+#| file: R/data.R
+#| include: false
+```
+
+## Why we sampled
+
+- PFAS detections are rising in source-water surveys
+- We sampled `r n_sites` intake sites across four regions
+- Analysis followed EPA Method 533 [@epa2019method533]
+
+::: notes
+The speaker notes are the first draft of the paper's prose. When the paper starts, copy
+these into paper.qmd and expand them.
+:::
+
+## Pilot at a glance
+
+::: {.stats revealjs:cols="3" pptx:cols="1"}
+::: stat
+[**`r n_sites`**]{.stat-value} intake sites
+:::
+::: stat
+[**`r n_samples`**]{.stat-value} samples
+:::
+::: stat
+[**`r detect_rate`**]{.stat-value} with a detection
+:::
+:::
+
+## Detections are highest in the South
+
+```{r}
+#| label: detections
+#| file: R/fig-detections.R
+#| fig-width: 8
+#| fig-height: 4
+```
+
+::: notes
+Same code as the paper's figure (R/fig-detections.R), so the numbers cannot drift.
+:::
+
+## By region
+
+```{r}
+#| label: regions
+#| file: R/tbl-regions.R
+```
+
+## Next steps
+
+::: {.cards revealjs:cols="3"}
+::: card
+### Expand
+Add 20 sites in the South region.
+:::
+::: {.card .accent}
+### Confirm
+Resample every site above 40%.
+:::
+::: card
+### Report
+Draft paper by spring.
+:::
+:::
+
+## References
+
+::: {#refs}
+:::

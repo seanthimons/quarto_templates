@@ -1,0 +1,89 @@
+---
+title: "PFAS in source water"
+subtitle: "Results of a pilot monitoring program"
+abstract: |
+  We sampled 40 drinking-water intake sites for per- and polyfluoroalkyl
+  substances (PFAS). Detection rates were highest in the South region.
+keywords: [PFAS, drinking water, source water, monitoring]
+format:
+  epa-modern-html: default
+  epa-modern-typst: default
+  # The journal manuscript: double-spaced, line-numbered PDF and Word. Its own file name, or
+  # its PDF would overwrite the EPA-styled one. Set `csl:` to a journal's style file.
+  manuscript-typst:
+    output-file: paper-manuscript
+  manuscript-docx:
+    output-file: paper-manuscript
+---
+
+```{r}
+#| label: setup
+#| file: R/data.R
+#| include: false
+```
+
+# Introduction
+
+Detections of PFAS in source-water surveys are rising. This pilot sampled `r n_sites` intake
+sites across four regions to see where to focus a full monitoring program.
+
+# Methods
+
+We collected `r n_samples` samples and analysed them with EPA Method 533
+[@epa2019method533]. All analysis used R [@rcore].
+
+::: {.stats html:cols="3" typst:cols="3"}
+::: stat
+[**`r n_sites`**]{.stat-value} intake sites
+:::
+::: stat
+[**`r n_samples`**]{.stat-value} samples
+:::
+::: stat
+[**`r detect_rate`**]{.stat-value} with a detection
+:::
+:::
+
+# Results
+
+Detection rates were highest in the South region (@fig-detections, @tbl-regions).
+
+```{r}
+#| label: fig-detections
+#| file: R/fig-detections.R
+#| fig-cap: "Share of samples with a PFAS detection, by region."
+#| fig-width: 7
+#| fig-height: 3.5
+```
+
+```{r}
+#| label: tbl-regions
+#| file: R/tbl-regions.R
+#| tbl-cap: "Samples and detections by region."
+```
+
+# Next steps
+
+::: {.cards html:cols="3" typst:cols="3"}
+::: card
+### Expand
+Add 20 sites in the South region.
+:::
+::: {.card .accent}
+### Confirm
+Resample every site above 40%.
+:::
+::: card
+### Report
+Publish the full program design.
+:::
+:::
+
+# Disclaimer {.unnumbered}
+
+The views expressed in this article are those of the authors and do not necessarily represent
+the views or policies of the U.S. Environmental Protection Agency.
+
+# Data availability {.unnumbered}
+
+The data and code that produce every number, figure and table are in this project's `R/` folder.

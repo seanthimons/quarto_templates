@@ -1,6 +1,7 @@
 # EPA Office of Water Quarto slides
 
-One Quarto source renders to an EPA-branded deck as **reveal.js** or **PowerPoint**. Per-format
+One Quarto source renders to an EPA-branded deck as **reveal.js** or **PowerPoint**, and
+`epa-modern` also renders the project's paper as an **HTML page** or a **PDF**. Per-format
 tweaks use [quarto-prism](https://m.canouil.dev/quarto-prism/) attributes (`revealjs:…`, `pptx:…`).
 
 Three format families share one markup, so a deck changes look by changing its `format:` lines:
@@ -10,6 +11,11 @@ Three format families share one markup, so a deck changes look by changing its `
 | `epa-revealjs`, `epa-pptx` (+ `epa-clean-revealjs`) | `template.qmd` | the EPA Office of Water master |
 | `wireframe-revealjs`, `wireframe-pptx` | `wireframe.qmd` | content-first drafts: greys, outlines, placeholder slots for figures and logos |
 | `epa-modern-revealjs`, `epa-modern-pptx` | `modern.qmd` | modern EPA; colours, fonts, hero, logo and footer set in YAML |
+| `epa-modern-html`, `epa-modern-typst` | `deck-to-paper/paper.qmd` | the paper for the same project, as a web page or PDF, in the modern EPA theme |
+| `manuscript-typst`, `manuscript-docx` | `deck-to-paper/paper.qmd` | the same paper as a journal-neutral manuscript (PDF and Word): double spaced, line numbers, any CSL citation style |
+
+`deck-to-paper/` shows a project growing from a deck to a paper: `slides.qmd` and `paper.qmd` share
+data, R code (through knitr's `file:` chunk option), the bibliography and authors, but not prose.
 
 ## Use
 
@@ -61,9 +67,12 @@ pre-commit secret scan is inactive until you run `pre-commit install` once in ea
 
 The **Render check** workflow renders `template.qmd` to `epa-revealjs`, `epa-pptx` and
 `epa-clean-revealjs`, `wireframe.qmd` and `modern.qmd` to both of their formats, and
-`tests/modern-custom.qmd` (a non-default `epa-modern` theme, after running `pptx-theme.lua`) on
+`tests/modern-custom.qmd` (a non-default `epa-modern` theme, after running `pptx-theme.lua`), and
+`deck-to-paper/` (slides to both deck formats, paper to `epa-modern-html`, `epa-modern-typst`,
+`manuscript-typst` and `manuscript-docx`), and `tests/paper-components.qmd` (every component in
+the four paper formats) on
 every pull request and push to `main`. It fails on a render error, on any `[epa]` or `[prism]`
-warning, if the reference .pptx files differ from `scripts/build-reference.lua`'s output, or if the
+warning, if the reference .pptx and .docx files differ from `scripts/build-reference.lua`'s output, or if the
 two `components.lua` copies differ. It uploads the rendered decks as an artifact.
 
 To release:

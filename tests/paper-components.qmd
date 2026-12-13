@@ -1,0 +1,77 @@
+---
+title: "Paper components"
+subtitle: Test page
+date: 2026-12-11
+author:
+  - name: Test Author
+    affiliations: Office of Water
+format:
+  epa-modern-html: default
+  epa-modern-typst: default
+  manuscript-typst:
+    output-file: paper-components-manuscript
+  manuscript-docx:
+    output-file: paper-components-manuscript
+---
+
+<!-- Every component in the paper formats (CI renders both). The notes div must not appear. -->
+
+# Background
+
+Plain paragraph with a [NEW]{.pill}(beta) pill and an [amber]{.pill .amber} one, `inline code`, a [link](https://epa.gov).
+
+::: notes
+NOTES-MARKER
+:::
+
+::: {.cards html:cols="3" typst:cols="3"}
+::: card
+### Sampling
+Quarterly at 40 sites.
+:::
+::: {.card .accent}
+### Analysis
+Method 533.
+:::
+::: card
+### Reporting
+Annual summary.
+:::
+:::
+
+::: {.stats html:cols="3" typst:cols="3"}
+::: stat
+[**1.38M**]{.stat-value} samples
+:::
+::: stat
+[**40**]{.stat-value} sites
+:::
+::: stat
+[**6**]{.stat-value} analytes
+:::
+:::
+
+:::: columns
+::: {.column width="60%"}
+Left column text, wider.
+:::
+::: {.column width="40%"}
+Right column.
+:::
+::::
+
+::: epa-box
+[Key point]{.epa-label}
+Boxes stay boxes.
+:::
+
+## Steps
+
+::: steps
+1. Collect
+2. Analyse
+:::
+
+| a | b |
+|---|---|
+| 1 | 2 |

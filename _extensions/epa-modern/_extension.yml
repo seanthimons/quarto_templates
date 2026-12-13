@@ -1,6 +1,6 @@
-title: EPA modern slides (parametric)
+title: EPA modern slides and papers (parametric)
 author: Sean Thimons
-version: 0.1.0
+version: 0.2.0
 quarto-required: ">=1.9.38"
 # Colours, fonts, hero style, logo and footer come from the deck's `epa-modern:` YAML block
 # (see AGENTS.md). The filter writes them into the page as CSS variables and reveal.js
@@ -29,3 +29,23 @@ contributes:
       slide-level: 2
       # Code in a font every Office install has (pandoc's default is Courier).
       monofont: Consolas
+    # The paper formats: same `epa-modern:` block, same component markup.
+    html:
+      filters:
+        - prism
+        - path: epa-modern.lua
+          at: post-quarto
+      theme: [default, epa-modern-doc.scss]
+      toc: true
+      number-sections: true
+      code-copy: true
+    typst:
+      filters:
+        - prism
+        - path: epa-modern.lua
+          at: post-quarto
+      # typst-show.typ calls epa-paper(), which the filter writes into the header together
+      # with the theme. Static TTFs: Typst reads no woff2 and only one instance of a variable font.
+      template-partials: [typst-show.typ]
+      font-paths: [fonts/ttf]
+      number-sections: true
