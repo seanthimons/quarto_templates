@@ -1,0 +1,21 @@
+title: Reviewer response memo (journal-neutral)
+author: Sean Thimons
+version: 0.1.0
+quarto-required: ">=1.9.38"
+# A response-to-reviewers memo: each reviewer comment in a ruled block, the reply as plain
+# text, revised manuscript text in a shaded block. Idea from hikmah-response in
+# andrewheiss/hikmah-academic-quarto (MIT); this is our own implementation.
+contributes:
+  formats:
+    typst:
+      filters:
+        - path: response.lua
+          at: post-quarto
+      papersize: us-letter
+      margin: { x: 1in, y: 1in }
+      mainfont: Libertinus Serif
+      fontsize: 11pt
+      number-sections: false
+      citeproc: true
+      include-in-header:
+        - response.typ

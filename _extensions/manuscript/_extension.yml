@@ -21,8 +21,9 @@ contributes:
       number-sections: false
       # Pandoc's citeproc, not Typst's bibliography, so `csl:` styles the PDF as it does the docx.
       citeproc: true
+      # Line numbers; first-line indent (not after headings).
       include-in-header:
-        text: "#set par.line(numbering: \"1\")"
+        text: "#set par.line(numbering: \"1\")\n#set par(first-line-indent: 0.5in)"
     docx:
       filters:
         - path: manuscript.lua

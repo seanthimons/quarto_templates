@@ -1,0 +1,8 @@
+# Upstream https://github.com/pandoc-ext/section-bibliographies/tree/ec4e06bcf66149423220ad452baa3307e4136f49
+title: section-bibliographies
+author: Albert Krewinkel
+version: 0.0.1
+contributes:
+  filters:
+    - section-bibliographies.lua
+    - typst-citations.lua
