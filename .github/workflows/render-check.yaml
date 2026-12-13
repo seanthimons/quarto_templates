@@ -1,5 +1,5 @@
 # Render the starter decks (template.qmd, wireframe.qmd, modern.qmd), the parametric theme
-# test deck, the deck-to-paper example (slides and paper) and the paper component test page
+# test deck, the deck-to-paper example (slides, paper, reviewer response) and the paper component test page
 # with every format the extensions ship, and fail on a render error or any
 # [epa] / [prism] warning (for example pptx content outside a two-column grid, or a stale
 # epa-modern pptx theme). Also checks that the committed reference .pptx and .docx files match
@@ -88,6 +88,8 @@ jobs:
             deck-to-paper/slides.qmd:epa-modern-revealjs deck-to-paper/slides.qmd:epa-modern-pptx \
             deck-to-paper/paper.qmd:epa-modern-html deck-to-paper/paper.qmd:epa-modern-typst \
             deck-to-paper/paper.qmd:manuscript-typst deck-to-paper/paper.qmd:manuscript-docx \
+            deck-to-paper/response.qmd:manuscript-response-typst \
+            tests/chapters.qmd:epa-modern-html tests/chapters.qmd:epa-modern-typst \
             tests/paper-components.qmd:epa-modern-html tests/paper-components.qmd:epa-modern-typst \
             tests/paper-components.qmd:manuscript-typst tests/paper-components.qmd:manuscript-docx; do
             deck=${job%%:*}
@@ -104,6 +106,16 @@ jobs:
               status=1
             fi
           done
+          # Check the filters produced a title-block abstract and distinct reference lists.
+          if ! grep -A4 'class="abstract"' _ci/paper-epa-modern-html/deck-to-paper/paper.html | grep -Eq 'We sampled [0-9]+'; then
+            echo "::error::Missing computed abstract in the HTML paper"
+            status=1
+          fi
+          chapters=_ci/chapters-epa-modern-html/tests/chapters.html
+          if ! grep -q 'id="ref-epa2019method533--1"' "$chapters" || ! grep -q 'id="ref-rcore--2"' "$chapters"; then
+            echo "::error::Missing chapter references in the HTML report"
+            status=1
+          fi
           # Speaker notes must not reach the paper formats.
           if grep -l NOTES-MARKER _ci/paper-components-epa-modern-html/tests/paper-components.html; then
             echo "::error::tests/paper-components.qmd: speaker notes leaked into the HTML paper"

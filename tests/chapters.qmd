@@ -1,0 +1,19 @@
+---
+title: "Monitoring report"
+format:
+  epa-modern-html: default
+  epa-modern-typst: default
+section-bibliographies:
+  bibliography: ../deck-to-paper/references.bib
+reference-section-title: References
+filters: [quarto, section-bibliographies]
+citeproc: false
+---
+
+# Sampling
+
+The laboratory used EPA Method 533 [@epa2019method533].
+
+# Analysis
+
+We analysed the samples in R [@rcore].

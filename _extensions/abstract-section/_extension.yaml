@@ -1,0 +1,7 @@
+# Upstream https://github.com/pandoc-ext/abstract-section/tree/481de0dec6ed2b5275dcb4dc30d169ff539d3d5a
+title: abstract-section
+author: Albert Krewinkel
+version: 1.2.0
+contributes:
+  filters:
+    - abstract-section.lua

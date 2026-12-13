@@ -4,6 +4,7 @@ subtitle: Test page
 date: 2026-12-11
 author:
   - name: Test Author
+    orcid: https://orcid.org/0000-0002-1825-0097
     affiliations: Office of Water
 format:
   epa-modern-html: default

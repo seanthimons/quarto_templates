@@ -1,0 +1,50 @@
+---
+# Authors, date and bibliography come from _metadata.yml.
+title: "Response to reviewers"
+subtitle: "Manuscript JRNL-2026-0001: PFAS detections in source water"
+format:
+  manuscript-response-typst: default
+---
+
+We thank the editor and both reviewers for their careful reading. Each comment is quoted
+below, followed by our response and, where the manuscript changed, the revised text. Line
+numbers refer to the revised manuscript.
+
+# Reviewer 1
+
+## Comment 1.1
+
+::: reviewer
+The sampling design is unclear. How were the sites chosen, and were they sampled at the
+same times?
+:::
+
+We have added a description of site selection to the Methods. All sites were sampled in
+the same quarterly windows [@epa2019method533].
+
+::: excerpt
+**Revised text (lines 42–45):** Sites were drawn from the source-water inventory and
+stratified by region; each was sampled once per quarter in the same two-week window.
+:::
+
+## Comment 1.2
+
+::: reviewer
+Please report detection limits.
+:::
+
+Done: the detection limits are now in Table 1.
+
+# Reviewer 2
+
+## Comment 2.1
+
+::: reviewer
+The discussion overstates the trend.
+:::
+
+We agree and have softened the wording in the Discussion (lines 210–214).
+
+::: notes
+Not shown: notes are dropped from the memo.
+:::

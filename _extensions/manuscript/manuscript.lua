@@ -4,7 +4,8 @@
 --- * unwraps the component Divs (cards, columns, boxes, steps, ...) to their text, and
 ---   turns `.stats` into a bullet list, one item per stat;
 --- * builds the title page from Quarto's normalised authors: names with affiliation numbers,
----   the affiliations, the corresponding author, the abstract and keywords, then a page break.
+---   the affiliations, the corresponding author, ORCID links, the abstract and keywords, then a
+---   page break. The title page is not indented (body paragraphs are).
 ---   Pandoc's docx writer shows author names only, and Quarto's Typst title block has no
 ---   affiliation numbers, so both formats get this one.
 
@@ -86,6 +87,16 @@ local function title_page(meta)
     front:insert(pandoc.Para(inl))
   end
 
+  -- ORCID as a plain link: no icon font, nothing fetched at render time.
+  for _, a in ipairs(authors) do
+    if a.orcid then
+      local url = "https://orcid.org/" .. str(a.orcid):gsub("^https?://orcid%.org/", "")
+      local inl = pandoc.Inlines(a.name.literal)
+      inl:extend({ pandoc.Str(":"), pandoc.Space(), pandoc.Link(url, url) })
+      front:insert(pandoc.Para(inl))
+    end
+  end
+
   if meta.abstract then
     front:insert(pandoc.Para({ pandoc.Strong("Abstract") }))
     front:extend(as_blocks(meta.abstract))
@@ -104,6 +115,12 @@ function Pandoc(doc)
   doc.blocks = doc.blocks:walk({ Div = flatten })
   local front = title_page(doc.meta)
   if #front > 0 then
+    if FORMAT:match("typst") then
+      front = pandoc.Blocks({ pandoc.RawBlock("typst", "#[#set par(first-line-indent: 0pt)") }) .. front
+      front:insert(pandoc.RawBlock("typst", "]"))
+    else
+      front = pandoc.Blocks({ pandoc.Div(front, { ["custom-style"] = "Title Page" }) })
+    end
     front:insert(page_break())
     doc.blocks = front .. doc.blocks
   end

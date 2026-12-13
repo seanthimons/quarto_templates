@@ -13,9 +13,19 @@ Three format families share one markup, so a deck changes look by changing its `
 | `epa-modern-revealjs`, `epa-modern-pptx` | `modern.qmd` | modern EPA; colours, fonts, hero, logo and footer set in YAML |
 | `epa-modern-html`, `epa-modern-typst` | `deck-to-paper/paper.qmd` | the paper for the same project, as a web page or PDF, in the modern EPA theme |
 | `manuscript-typst`, `manuscript-docx` | `deck-to-paper/paper.qmd` | the same paper as a journal-neutral manuscript (PDF and Word): double spaced, line numbers, any CSL citation style |
+| `manuscript-response-typst` | `deck-to-paper/response.qmd` | the response-to-reviewers memo (PDF); idea from [hikmah-response](https://github.com/andrewheiss/hikmah-academic-quarto) |
 
 `deck-to-paper/` shows a project growing from a deck to a paper: `slides.qmd` and `paper.qmd` share
 data, R code (through knitr's `file:` chunk option), the bibliography and authors, but not prose.
+
+The paper uses [abstract-section](https://github.com/pandoc-ext/abstract-section) to put
+`# Abstract` after the R setup chunk. Inline results update with the analysis in all four
+paper formats. Render each PDF separately with `--to epa-modern-typst` or `--to manuscript-typst`
+because both use the same intermediate `paper.typ`.
+
+For reports with independent chapters, [tests/chapters.qmd](tests/chapters.qmd) shows how to
+use [section-bibliographies](https://github.com/pandoc-ext/section-bibliographies) in HTML
+and PDF. Each chapter lists only its own citations. The journal starter keeps one bibliography.
 
 ## Use
 
@@ -69,8 +79,8 @@ The **Render check** workflow renders `template.qmd` to `epa-revealjs`, `epa-ppt
 `epa-clean-revealjs`, `wireframe.qmd` and `modern.qmd` to both of their formats, and
 `tests/modern-custom.qmd` (a non-default `epa-modern` theme, after running `pptx-theme.lua`), and
 `deck-to-paper/` (slides to both deck formats, paper to `epa-modern-html`, `epa-modern-typst`,
-`manuscript-typst` and `manuscript-docx`), and `tests/paper-components.qmd` (every component in
-the four paper formats) on
+`manuscript-typst` and `manuscript-docx`, the reviewer response to `manuscript-response-typst`), and `tests/paper-components.qmd` (every component in
+the four paper formats) and `tests/chapters.qmd` (HTML and PDF) on
 every pull request and push to `main`. It fails on a render error, on any `[epa]` or `[prism]`
 warning, if the reference .pptx and .docx files differ from `scripts/build-reference.lua`'s output, or if the
 two `components.lua` copies differ. It uploads the rendered decks as an artifact.

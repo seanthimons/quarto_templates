@@ -3,7 +3,8 @@
 One `.qmd` file renders to an EPA Office of Water deck as reveal.js (HTML) or PowerPoint (pptx).
 `epa-modern` also renders papers (HTML page and PDF), and `manuscript` a journal manuscript (PDF
 and Word), so a project can grow from a deck to a paper.
-Each format extension lives in `_extensions/<name>/` and, except `manuscript`, bundles
+Each format extension lives in `_extensions/<name>/` and, except `manuscript` and
+`manuscript-response`, bundles
 [quarto-prism](https://m.canouil.dev/quarto-prism/) for per-format attributes.
 
 | Formats | Starter deck | Use for |
@@ -14,6 +15,7 @@ Each format extension lives in `_extensions/<name>/` and, except `manuscript`, b
 | `epa-modern-revealjs`, `epa-modern-pptx` | `modern.qmd` | a modern EPA look with colours, fonts and logo set in YAML |
 | `epa-modern-html`, `epa-modern-typst` | `deck-to-paper/` | the project's paper, as a web page and a PDF, in the same theme |
 | `manuscript-typst`, `manuscript-docx` | `deck-to-paper/` | the same paper as a journal manuscript (PDF and Word) for submission |
+| `manuscript-response-typst` | `deck-to-paper/response.qmd` | the response-to-reviewers memo for a revision (PDF) |
 
 All of them take the same markup (components below), so a deck changes look by changing only the
 `format:` lines. Two exceptions: placeholder slots render only in the wireframe formats
@@ -271,6 +273,7 @@ deck-to-paper/
   R/fig-*.R, R/tbl-*.R   one file per figure or table
   slides.qmd         epa-modern-revealjs + epa-modern-pptx
   paper.qmd          epa-modern-html + epa-modern-typst (PDF), manuscript-typst + manuscript-docx
+  response.qmd       manuscript-response-typst: the response to reviewers
 ```
 
 - **Share the evidence, not the prose.** Slides and paper are separate files, because a slide
@@ -290,8 +293,14 @@ deck-to-paper/
 - In slides, give figure and table chunks labels without the `fig-`/`tbl-` prefix (slides
   have no cross-references). A prefixed label makes pptx warn
   `FloatRefTargets require a single image` and can lose the picture.
-- Inline values (`` `r n_sites` ``) work in the body. They do not work in YAML (`abstract:`),
-  which is evaluated before the setup chunk runs.
+- The paper uses `filters: [abstract-section]`. Write `# Abstract` after setup so inline R
+  values such as `` `r n_sites` `` use the same data as the results. End the abstract with
+  the next heading or a horizontal rule. Remove any YAML `abstract:` first, as it takes precedence.
+- For a report with separate references per top-level section, follow `tests/chapters.qmd`.
+  Set `filters: [quarto, section-bibliographies]`, `citeproc: false` and
+  `section-bibliographies: {bibliography: references.bib}`. Keep the journal paper's single
+  bibliography by default. When combining filters, put `abstract-section` before `quarto`.
+  The bundled Typst filter preserves citations already formatted by the section filter.
 - Speaker notes (`::: notes`) are dropped from the paper formats. Use them as the first draft of
   the paper's prose.
 - Folder metadata goes in `_metadata.yml`, never a nested `_quarto.yml`: that makes the folder
@@ -342,8 +351,9 @@ Word file, single column, double spaced, line numbers, page numbers, US Letter, 
 The EPA-styled paper formats stay for internal review, reports and preprints.
 
 - **Title page.** Title, subtitle and date, then authors with superscript affiliation numbers,
-  the numbered affiliations, the corresponding author, the abstract and `keywords:`. The body
-  starts on page 2. The corresponding author is every author with `corresponding: true`; if
+  the numbered affiliations, the corresponding author, each author's `orcid:` as a plain
+  `https://orcid.org/…` link (no icon), the abstract and `keywords:`. The body starts on page 2.
+  The corresponding author is every author with `corresponding: true`; if
   none is marked, every author with an `email`.
 - **Citation style.** Set `csl:` to the journal's CSL file (from the Zotero Style Repository).
   Both formats use pandoc's citeproc, so the PDF and the Word file cite alike. The default is
@@ -356,6 +366,8 @@ The EPA-styled paper formats stay for internal review, reports and preprints.
 - PDF: Libertinus Serif 12pt (embedded in Quarto's Typst). Change it with `mainfont:` (the font
   must be installed where the PDF is rendered) and the spacing with `linestretch:` (default 2).
   Sections are not numbered; set `number-sections: true` if the journal wants numbers.
+- Body paragraphs get a 0.5in first-line indent, except the first after a heading. The title
+  page is not indented.
 - Word: Times New Roman 12pt from `_extensions/manuscript/manuscript-reference.docx`. Pandoc's
   docx writer shows only author names, which is why the filter builds the title page itself.
 - Put sections a journal asks for (disclaimer, data availability, funding, author contributions)
@@ -363,6 +375,22 @@ The EPA-styled paper formats stay for internal review, reports and preprints.
 - Not included: figures and tables at the end of the manuscript, a running head, ORCID icons,
   LaTeX. Add them when a journal requires them.
 - Render: `quarto render deck-to-paper/paper.qmd --to manuscript-typst` (or `manuscript-docx`).
+
+## Response to reviewers (`manuscript-response-typst`)
+
+A PDF memo answering reviewers after a revision: `deck-to-paper/response.qmd`. The idea comes from
+hikmah-response in [andrewheiss/hikmah-academic-quarto](https://github.com/andrewheiss/hikmah-academic-quarto)
+(MIT). This is our own implementation.
+
+- Authors, date and bibliography come from `_metadata.yml`, so the memo shows the shared
+  title block (including any email) and a References section when it cites.
+- Quote each reviewer comment in `::: reviewer` (italic, with a green rule), answer it in plain
+  text, and quote changed manuscript text in `::: excerpt` (a shaded block). One `##` heading
+  per comment (`## Comment 1.1`) makes them easy to cite.
+- `::: notes` are dropped. Other components are not styled; keep the memo to text.
+- Typst only, Libertinus Serif 11pt, US Letter, 1in margins. Not included: a Word version, line
+  numbers, inline (Span) comment styles.
+- Render: `quarto render deck-to-paper/response.qmd`.
 
 ## Executable code
 

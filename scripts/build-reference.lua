@@ -352,6 +352,14 @@ local function write_manuscript()
       contents = sub1(contents, '<a:latin typeface="Aptos" panose="%d+"/>', '<a:latin typeface="Times New Roman"/>')
     elseif path == "word/styles.xml" then
       contents = sub1(contents, '<w:spacing w:after="200" />', '<w:spacing w:after="0" w:line="480" w:lineRule="auto" />')
+      -- Indent the first line of body paragraphs, but not the first after a heading, compact
+      -- (list/table) text, or the title page the filter writes in the TitlePage style.
+      contents = sub1(contents, '(w:styleId="BodyText">.-<w:pPr>)', '%1<w:ind w:firstLine="720" />')
+      contents = sub1(contents, '(w:styleId="FirstParagraph">.-<w:qFormat />)', '%1<w:pPr><w:ind w:firstLine="0" /></w:pPr>')
+      contents = sub1(contents, '(w:styleId="Compact">.-<w:pPr>)', '%1<w:ind w:firstLine="0" />')
+      contents = sub1(contents, "</w:styles>", '<w:style w:type="paragraph" w:customStyle="1" w:styleId="TitlePage">'
+        .. '<w:name w:val="Title Page" /><w:basedOn w:val="Normal" /><w:qFormat />'
+        .. '<w:pPr><w:spacing w:before="180" w:after="180" /></w:pPr></w:style></w:styles>')
     elseif path == "word/document.xml" then
       contents = sub1(contents, "<w:sectPr>", '<w:sectPr><w:footerReference w:type="default" r:id="rIdMsFooter" />'
         .. '<w:pgSz w:w="12240" w:h="15840" /><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0" />'
