@@ -89,6 +89,7 @@ jobs:
             deck-to-paper/paper.qmd:epa-modern-html deck-to-paper/paper.qmd:epa-modern-typst \
             deck-to-paper/paper.qmd:manuscript-typst deck-to-paper/paper.qmd:manuscript-docx \
             deck-to-paper/response.qmd:manuscript-response-typst \
+            tests/authors-block.qmd:docx \
             tests/chapters.qmd:epa-modern-html tests/chapters.qmd:epa-modern-typst \
             tests/paper-components.qmd:epa-modern-html tests/paper-components.qmd:epa-modern-typst \
             tests/paper-components.qmd:manuscript-typst tests/paper-components.qmd:manuscript-docx; do
@@ -106,9 +107,25 @@ jobs:
               status=1
             fi
           done
-          # Check the filters produced a title-block abstract and distinct reference lists.
-          if ! grep -A4 'class="abstract"' _ci/paper-epa-modern-html/deck-to-paper/paper.html | grep -Eq 'We sampled [0-9]+'; then
-            echo "::error::Missing computed abstract in the HTML paper"
+          # Check the abstract, first and subsequent acronym uses, and summary.
+          paper=_ci/paper-epa-modern-html/deck-to-paper/paper.html
+          if ! grep -A4 'class="abstract"' "$paper" | grep -Eq 'We sampled [0-9]+ .*polyfluoroalkyl substances \(PFAS\)' ||
+             ! grep -q 'Detection rates for PFAS were highest' "$paper" ||
+             ! grep -q '<section id="plain-language-summary" class="level1 unnumbered"' "$paper"; then
+            echo "::error::Missing computed abstract, acronym expansion or plain language summary in the HTML paper"
+            status=1
+          fi
+          # The manuscript title-page filter clears the author metadata. Check that the
+          # contribution statement was built before that happens.
+          manuscript=_ci/paper-manuscript-docx/deck-to-paper/paper-manuscript.docx
+          roles='Conceptualization, Formal analysis, Writing'
+          if ! grep -A2 'id="credit-statement"' "$paper" | grep -F "$roles" > /dev/null ||
+             ! unzip -p "$manuscript" word/document.xml | grep -F "$roles" > /dev/null; then
+            echo "::error::Missing CRediT contributions in the HTML paper or Word manuscript"
+            status=1
+          fi
+          if ! unzip -p _ci/authors-block-docx/tests/authors-block.docx word/document.xml | grep -F 'These authors contributed equally' > /dev/null; then
+            echo "::error::Missing equal contribution note in the Word author block"
             status=1
           fi
           chapters=_ci/chapters-epa-modern-html/tests/chapters.html

@@ -1,0 +1,10 @@
+# Upstream https://github.com/rchaput/acronyms/tree/698103261c8fce01ac4d62f069fa9050061dc666
+title: acronyms
+author: rchaput
+version: 2.2.0
+quarto-required: ">=1.4.0"
+contributes:
+  filters:
+    - parse-acronyms.lua
+  shortcodes:
+    - shortcodes_acronyms.lua

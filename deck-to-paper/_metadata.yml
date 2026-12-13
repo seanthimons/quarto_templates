@@ -4,6 +4,8 @@ author:
   - name: Your Name
     email: your.name@epa.gov
     corresponding: true
+    # Replace these example CRediT roles with the author's contributions.
+    roles: [conceptualization, formal analysis, writing]
     # orcid: 0000-0000-0000-0000   # shown as a link on the manuscript title page
     affiliations: Office of Water, U.S. EPA
 date: 2026-12-11

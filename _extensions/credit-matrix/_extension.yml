@@ -1,0 +1,8 @@
+# Upstream https://github.com/simonvanlierde/credit-matrix/tree/92c0589900a7d37176b0a1708677bbc2ba8caa77/integrations/quarto
+title: CRediT statement
+author: Simon van Lierde
+version: 0.13.0
+quarto-required: ">=1.4.0"
+contributes:
+  filters:
+    - credit-matrix.lua

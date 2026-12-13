@@ -1,0 +1,7 @@
+# Upstream https://github.com/seanthimons/quarto-plain-language-summary/tree/eb46bc500c5de682077ddb83a6af965abeb7a2c8
+title: Plain language summary
+author: Sean Thimons
+version: 0.1.0
+contributes:
+  filters:
+    - plain-language-summary.lua

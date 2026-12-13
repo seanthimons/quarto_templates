@@ -1,7 +1,13 @@
 ---
 title: "PFAS in source water"
 subtitle: "Results of a pilot monitoring program"
-filters: [abstract-section]
+filters: [acronyms, abstract-section, plain-language-summary, credit-matrix]
+acronyms:
+  keys:
+    - shortname: PFAS
+      longname: per- and polyfluoroalkyl substances
+  insert_loa: false
+  insert_links: false
 keywords: [PFAS, drinking water, source water, monitoring]
 format:
   epa-modern-html: default
@@ -22,13 +28,21 @@ format:
 
 # Abstract
 
-We sampled `r n_sites` drinking-water intake sites for per- and polyfluoroalkyl
-substances (PFAS). Detection rates were highest in the South region.
+We sampled `r n_sites` drinking-water intake sites for {{< acr PFAS >}}.
+Detection rates were highest in the South region.
+
+# Plain language summary
+
+We used simulated data to show how water systems could decide where to test next.
+In this example, `r detect_rate` of the water samples from `r n_sites` sites
+contained chemicals called PFAS before treatment. Samples from the South were
+most likely to contain PFAS, so we would test more sites there first.
 
 # Introduction
 
-Detections of PFAS in source-water surveys are rising. This pilot sampled `r n_sites` intake
-sites across four regions to see where to focus a full monitoring program.
+Detections of {{< acr PFAS first_use=true >}} in source-water surveys are rising.
+This pilot sampled `r n_sites` intake sites across four regions to see where to
+focus a full monitoring program.
 
 # Methods
 
@@ -49,7 +63,8 @@ We collected `r n_samples` samples and analysed them with EPA Method 533
 
 # Results
 
-Detection rates were highest in the South region (@fig-detections, @tbl-regions).
+Detection rates for {{< acr PFAS >}} were highest in the South region
+(@fig-detections, @tbl-regions).
 
 ```{r}
 #| label: fig-detections

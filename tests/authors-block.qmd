@@ -1,0 +1,19 @@
+---
+title: "Monitoring team"
+format: docx
+filters: [authors-block]
+author:
+  - name: Alex Rivera
+    affiliations: [{ref: water}]
+    corresponding: true
+    email: alex@example.org
+    equal-contributor: true
+  - name: Sam Lee
+    affiliations: [{ref: water}]
+    equal-contributor: true
+affiliations:
+  - id: water
+    name: Water Research Group
+---
+
+This example uses the standard Word format. The manuscript formats supply their own title page.

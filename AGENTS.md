@@ -293,9 +293,18 @@ deck-to-paper/
 - In slides, give figure and table chunks labels without the `fig-`/`tbl-` prefix (slides
   have no cross-references). A prefixed label makes pptx warn
   `FloatRefTargets require a single image` and can lose the picture.
-- The paper uses `filters: [abstract-section]`. Write `# Abstract` after setup so inline R
+- The paper uses `filters: [acronyms, abstract-section, plain-language-summary, credit-matrix]`.
+  Write `# Abstract` after setup so inline R
   values such as `` `r n_sites` `` use the same data as the results. End the abstract with
   the next heading or a horizontal rule. Remove any YAML `abstract:` first, as it takes precedence.
+- Write `# Plain language summary` between the abstract and introduction for a summary with inline R.
+  The bundled [plain-language-summary filter](https://github.com/seanthimons/quarto-plain-language-summary)
+  leaves it unnumbered in all four outputs. For shared text, use `plain-language-summary: |`
+  in YAML instead. Supplying both stops the render. Keep the filter after `abstract-section`.
+- Define each acronym with `shortname` and `longname` under `acronyms.keys` in the paper.
+  `{{< acr PFAS >}}` expands on first use. Use `{{< acr PFAS first_use=true >}}` to expand it
+  again when the main text starts. The starter disables the list and links for one term.
+  For a glossary, set `insert_loa: end` and `insert_links: true` under `acronyms:`.
 - For a report with separate references per top-level section, follow `tests/chapters.qmd`.
   Set `filters: [quarto, section-bibliographies]`, `citeproc: false` and
   `section-bibliographies: {bibliography: references.bib}`. Keep the journal paper's single
@@ -375,6 +384,22 @@ The EPA-styled paper formats stay for internal review, reports and preprints.
 - Not included: figures and tables at the end of the manuscript, a running head, ORCID icons,
   LaTeX. Add them when a journal requires them.
 - Render: `quarto render deck-to-paper/paper.qmd --to manuscript-typst` (or `manuscript-docx`).
+- For standard `docx`, use `filters: [authors-block]` to show affiliations, correspondence
+  and equal contributions (see `tests/authors-block.qmd`). Leave it off `manuscript-docx`
+  to avoid duplicating the manuscript's author information.
+
+### CRediT contributions
+
+Replace the example [author roles](https://quarto.org/docs/authoring/front-matter.html#author-roles)
+in `deck-to-paper/_metadata.yml` with each author's contributions. The bundled
+[CRediT Matrix filter](https://github.com/simonvanlierde/credit-matrix/tree/v0.13.0/integrations/quarto)
+prints one unnumbered statement before the references in all four paper formats. Keep the
+filter in `paper.qmd` so the slides and reviewer response stay free of the statement.
+
+Use `roles: [conceptualization, formal analysis, writing]` for a simple list. To indicate
+contribution levels, use a list such as `roles: [{conceptualization: equal}, {visualization: supporting}]`.
+The filter skips unrecognized roles. Omit all `roles` entries to leave out the statement.
+For a matrix instead of prose, set `credit-matrix: {format: table}` in the paper.
 
 ## Response to reviewers (`manuscript-response-typst`)
 
