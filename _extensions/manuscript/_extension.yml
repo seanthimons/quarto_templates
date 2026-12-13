@@ -1,0 +1,33 @@
+title: Journal manuscript (journal-neutral, for first submission)
+author: Sean Thimons
+version: 0.1.0
+quarto-required: ">=1.9.38"
+# Double-spaced, line-numbered, single-column manuscript: a title page (authors with numbered
+# affiliations, corresponding author, abstract, keywords), then the text. The filter flattens
+# the deck/paper components (cards, stats, columns, boxes) into plain paragraphs and lists.
+# Citation style: any CSL file via `csl:`.
+contributes:
+  formats:
+    typst:
+      filters:
+        - path: manuscript.lua
+          at: post-quarto
+      papersize: us-letter
+      margin: { x: 1in, y: 1in }
+      mainfont: Libertinus Serif
+      fontsize: 12pt
+      linestretch: 2
+      page-numbering: "1"
+      number-sections: false
+      # Pandoc's citeproc, not Typst's bibliography, so `csl:` styles the PDF as it does the docx.
+      citeproc: true
+      include-in-header:
+        text: "#set par.line(numbering: \"1\")"
+    docx:
+      filters:
+        - path: manuscript.lua
+          at: post-quarto
+      # Times New Roman 12pt, double spacing, line numbers, page numbers, US Letter, 1in
+      # margins. Built by scripts/build-reference.lua.
+      reference-doc: manuscript-reference.docx
+      number-sections: false

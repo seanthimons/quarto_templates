@@ -1,7 +1,8 @@
-# Render the starter decks (template.qmd, wireframe.qmd, modern.qmd) and the parametric theme
-# test deck with every format the extensions ship, and fail on a render error or any
+# Render the starter decks (template.qmd, wireframe.qmd, modern.qmd), the parametric theme
+# test deck, the deck-to-paper example (slides and paper) and the paper component test page
+# with every format the extensions ship, and fail on a render error or any
 # [epa] / [prism] warning (for example pptx content outside a two-column grid, or a stale
-# epa-modern pptx theme). Also checks that the committed reference .pptx files match
+# epa-modern pptx theme). Also checks that the committed reference .pptx and .docx files match
 # scripts/build-reference.lua and that the shared components.lua copies are identical. Runs on
 # pull requests and pushes to main, and release.yaml calls it before publishing. No path filter,
 # so it can be a required check.
@@ -62,8 +63,8 @@ jobs:
             status=1
           fi
           quarto pandoc lua scripts/build-reference.lua
-          if ! git diff --quiet -- _extensions/wireframe/wireframe-reference.pptx _extensions/epa-modern/modern-reference.pptx; then
-            echo "::error::Reference .pptx files are out of date; run 'quarto pandoc lua scripts/build-reference.lua' and commit them"
+          if ! git diff --quiet -- _extensions/wireframe/wireframe-reference.pptx _extensions/epa-modern/modern-reference.pptx _extensions/manuscript/manuscript-reference.docx; then
+            echo "::error::Reference .pptx/.docx files are out of date; run 'quarto pandoc lua scripts/build-reference.lua' and commit them"
             status=1
           fi
           exit "$status"
@@ -83,7 +84,12 @@ jobs:
             template.qmd:epa-revealjs template.qmd:epa-pptx template.qmd:epa-clean-revealjs \
             wireframe.qmd:wireframe-revealjs wireframe.qmd:wireframe-pptx \
             modern.qmd:epa-modern-revealjs modern.qmd:epa-modern-pptx \
-            tests/modern-custom.qmd:epa-modern-revealjs tests/modern-custom.qmd:epa-modern-pptx; do
+            tests/modern-custom.qmd:epa-modern-revealjs tests/modern-custom.qmd:epa-modern-pptx \
+            deck-to-paper/slides.qmd:epa-modern-revealjs deck-to-paper/slides.qmd:epa-modern-pptx \
+            deck-to-paper/paper.qmd:epa-modern-html deck-to-paper/paper.qmd:epa-modern-typst \
+            deck-to-paper/paper.qmd:manuscript-typst deck-to-paper/paper.qmd:manuscript-docx \
+            tests/paper-components.qmd:epa-modern-html tests/paper-components.qmd:epa-modern-typst \
+            tests/paper-components.qmd:manuscript-typst tests/paper-components.qmd:manuscript-docx; do
             deck=${job%%:*}
             fmt=${job#*:}
             name=$(basename "$deck" .qmd)-$fmt
@@ -98,6 +104,15 @@ jobs:
               status=1
             fi
           done
+          # Speaker notes must not reach the paper formats.
+          if grep -l NOTES-MARKER _ci/paper-components-epa-modern-html/tests/paper-components.html; then
+            echo "::error::tests/paper-components.qmd: speaker notes leaked into the HTML paper"
+            status=1
+          fi
+          if unzip -p _ci/paper-components-manuscript-docx/tests/paper-components-manuscript.docx word/document.xml | grep -q NOTES-MARKER; then
+            echo "::error::tests/paper-components.qmd: speaker notes leaked into the Word manuscript"
+            status=1
+          fi
           exit "$status"
 
       - name: Upload rendered decks

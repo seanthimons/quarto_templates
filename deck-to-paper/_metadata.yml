@@ -1,0 +1,16 @@
+# Shared by slides.qmd and paper.qmd. Not _quarto.yml: that would make this folder its own
+# project, and Quarto would stop finding the extensions in the repo's root _extensions/.
+author:
+  - name: Your Name
+    email: your.name@epa.gov
+    corresponding: true
+    affiliations: Office of Water, U.S. EPA
+date: 2026-12-11
+bibliography: references.bib
+reference-section-title: References
+execute:
+  echo: false
+  warning: false
+  message: false
+# epa-modern: one look for all four outputs. Keep it at the defaults, or see AGENTS.md
+# ("Deck to paper") for the PowerPoint reference doc a custom theme needs.

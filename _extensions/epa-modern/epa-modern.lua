@@ -9,7 +9,11 @@
 ---   the stylesheet keys on. `# Section` titles get a "01" number unless
 ---   `section-numbers: false`.
 --- * pptx: warns when the reference doc was not written for this theme by pptx-theme.lua.
---- * both: the grid and pptx layout logic in components.lua.
+--- * html (papers): the same CSS variables and bundled fonts, plus a logo/footer header bar.
+--- * typst (papers): writes `#let m-theme = (...)` and epa-paper.typ into the header;
+---   typst-show.typ applies epa-paper() to the document.
+--- * html and typst drop `::: notes` (speaker notes belong to the deck).
+--- * all: the grid and layout logic in components.lua.
 
 EPA_MODERN_DIR = pandoc.path.directory(quarto.utils.resolve_path("theme.lua"))
 local components = dofile(quarto.utils.resolve_path("components.lua"))
@@ -286,6 +290,84 @@ local function pptx_check_reference()
 end
 
 -- ---------------------------------------------------------------------------
+-- Papers (html, typst)
+-- ---------------------------------------------------------------------------
+
+local drop_notes = {
+  Div = function(el)
+    if el.classes:includes("notes") then
+      return {}
+    end
+  end,
+}
+
+local function html_doc_meta()
+  quarto.doc.include_text("in-header", google_fonts() .. "\n<style>\n" .. bundled_font_faces() .. "\n"
+    .. css_variables() .. "\n</style>")
+  local footer = theme.options.footer
+  quarto.doc.include_text("before-body", '<div class="m-doc-bar" aria-hidden="true">' .. logo_html()
+    .. (footer ~= "" and ('<span class="m-footer">' .. pptx_tool.xml_escape(footer) .. "</span>") or "")
+    .. "</div>")
+end
+
+local function typst_string(s)
+  local escaped = s:gsub("\\", "\\\\"):gsub('"', '\\"'):gsub("\r?\n", "\\n")
+  return '"' .. escaped .. '"'
+end
+
+--- The EPA mark recoloured, or the deck's own logo, as a Typst image expression.
+local typst_logo_warned = false
+local function typst_logo(color)
+  local logo = theme.options.logo
+  if logo == "none" then
+    return "none"
+  end
+  if logo == "epa" then
+    local svg = read_file(quarto.utils.resolve_path("assets/epa-mark.svg")) or ""
+    svg = svg:gsub("currentColor", color)
+    return "image(bytes(" .. typst_string(svg) .. '), format: "svg", height: 100%)'
+  end
+  -- Typst resolves the path from the generated .typ file, which sits next to the document, and
+  -- refuses absolute paths and paths outside the project root.
+  if pandoc.path.is_absolute(logo) or ("/" .. logo:gsub("\\", "/") .. "/"):find("/%.%./") or not read_file(pandoc.path.join({ doc_dir(), logo })) then
+    if not typst_logo_warned then -- called for logo and logo-hero: warn once
+      typst_logo_warned = true
+      warn("epa-modern: logo '" .. logo .. "' is not a readable file under the document's folder; the PDF shows no logo")
+    end
+    return "none"
+  end
+  return "image(" .. typst_string(logo) .. ", height: 100%)"
+end
+
+local function typst_meta()
+  local c, f, o = theme.colors, theme.fonts, theme.options
+  local names = {}
+  for name in pairs(c) do
+    table.insert(names, name)
+  end
+  table.sort(names)
+  local lines = { "#let m-theme = (" }
+  for _, name in ipairs(names) do
+    table.insert(lines, string.format('  %s: rgb("%s"),', name, c[name]))
+  end
+  -- A font Typst cannot find falls back to the bundled one (fonts/ttf).
+  table.insert(lines, string.format("  font-body: (%s, \"Public Sans\"),", typst_string(f.body)))
+  table.insert(lines, string.format("  font-heading: (%s, \"Public Sans\"),", typst_string(f.heading)))
+  table.insert(lines, string.format("  font-code: (%s, \"JetBrains Mono\"),", typst_string(f.code)))
+  table.insert(lines, string.format("  radius: %.1fpt,", o.radius * 0.4))
+  table.insert(lines, "  footer: " .. typst_string(o.footer) .. ",")
+  table.insert(lines, "  logo-image: " .. typst_logo(c.logo) .. ",")
+  table.insert(lines, "  logo-hero-image: " .. typst_logo(c["logo-hero"]) .. ",")
+  table.insert(lines, ")")
+  local paper = read_file(quarto.utils.resolve_path("epa-paper.typ"))
+  if not paper then
+    warn("epa-modern: epa-paper.typ is missing; reinstall the extension")
+    paper = ""
+  end
+  quarto.doc.include_text("in-header", table.concat(lines, "\n") .. "\n\n" .. paper)
+end
+
+-- ---------------------------------------------------------------------------
 
 local filters = { { Meta = resolve_theme } }
 local function extend(list)
@@ -302,6 +384,12 @@ elseif quarto.doc.is_format("revealjs") then
   table.insert(filters, revealjs_headers())
   table.insert(filters, { Meta = revealjs_meta })
 elseif quarto.doc.is_format("html") then
+  table.insert(filters, drop_notes)
   extend(components.html)
+  table.insert(filters, { Meta = html_doc_meta })
+elseif quarto.doc.is_format("typst") then
+  table.insert(filters, drop_notes)
+  extend(components.typst)
+  table.insert(filters, { Meta = typst_meta })
 end
 return filters

@@ -19,8 +19,11 @@
 ---   Within a column, text is moved ahead of images and tables, because
 ---   pandoc drops column text that follows a picture. A slide whose body has
 ---   anything besides its two-column grid gets a warning.
---- * HTML formats (revealjs): `cols` becomes the CSS variable `--cols`, which
+--- * HTML formats (revealjs, html): `cols` becomes the CSS variable `--cols`, which
 ---   the stylesheet uses for the grid width.
+--- * Typst (epa-modern papers): grids become `#grid(...)`, cards, stats, boxes and
+---   pills become calls to the m-* functions in epa-modern's epa-paper.typ. wireframe
+---   has no typst format and never uses this branch.
 
 local GRID_CLASSES = { cards = true, stats = true, columns = true }
 
@@ -233,6 +236,13 @@ local function html_grid(el)
     if CARD_CLASSES[class] then
       el.content = el.content:walk({
         Header = function(h)
+          -- Drop the section number Quarto adds with `number-sections` (papers).
+          h.content = h.content:filter(function(i)
+            return not (i.t == "Span" and i.classes:includes("header-section-number"))
+          end)
+          if h.content[1] and h.content[1].t == "Space" then
+            h.content:remove(1)
+          end
           return pandoc.Div(pandoc.Plain(h.content),
             pandoc.Attr(h.identifier, { "card-title" },
               { role = "heading", ["aria-level"] = tostring(h.level) }))
@@ -245,9 +255,104 @@ local function html_grid(el)
   return changed and el or nil
 end
 
+--- Typst (epa-modern papers): components become calls to the m-* functions in
+--- epa-modern's epa-paper.typ, written as raw Typst around the pandoc content.
+local function typst_raw(text)
+  return pandoc.RawBlock("typst", text)
+end
+
+local TYPST_BLOCKS = { card = "m-card", stat = "m-stat", ["epa-box"] = "m-box" }
+local TYPST_SPANS = { ["stat-value"] = "m-stat-value", pill = "m-pill", ["epa-label"] = "m-label" }
+
+--- `.card`, `.stat`, `.epa-box` -> `#m-card[...]` etc. A card heading becomes
+--- `#m-card-title[...]`, so it is not a numbered section of the paper.
+local function typst_box(el)
+  local fn
+  for _, class in ipairs(el.classes) do
+    fn = fn or TYPST_BLOCKS[class]
+  end
+  if not fn then
+    return nil
+  end
+  local args = {}
+  if fn == "m-card" and el.classes:includes("accent") then
+    table.insert(args, "accent: true")
+  end
+  if fn == "m-card" and el.classes:includes("plain") then
+    table.insert(args, "plain: true")
+  end
+  local content = el.content:walk({
+    Header = function(h)
+      return { typst_raw("#m-card-title["), pandoc.Plain(h.content), typst_raw("]") }
+    end,
+  })
+  local open = "#" .. fn .. (#args > 0 and ("(" .. table.concat(args, ", ") .. ")") or "") .. "["
+  local blocks = pandoc.Blocks({ typst_raw(open) })
+  blocks:extend(content)
+  blocks:insert(typst_raw("]"))
+  -- Kept as one Div so a grid counts it as one child.
+  return pandoc.Div(blocks)
+end
+
+local function typst_span(el)
+  for _, class in ipairs(el.classes) do
+    local fn = TYPST_SPANS[class]
+    if fn then
+      local args = (fn == "m-pill" and el.classes:includes("amber")) and "(amber: true)" or ""
+      local inlines = pandoc.Inlines({ pandoc.RawInline("typst", "#" .. fn .. args .. "[") })
+      inlines:extend(el.content)
+      inlines:insert(pandoc.RawInline("typst", "];")) -- `;` ends the call: a following "(" or "[" stays text
+      return inlines
+    end
+  end
+  return nil
+end
+
+--- `.cards`, `.stats`, `.columns` -> `#grid(...)`, one cell per child, `cols` columns
+--- (default 2; `.columns` without `cols` gets one column per child, sized from `width="NN%"`).
+local function typst_grid(el)
+  local kind = grid_kind(el)
+  if not kind then
+    return nil
+  end
+  local children = {}
+  for _, block in ipairs(el.content) do
+    table.insert(children, block)
+  end
+  local requested = tonumber(el.attributes["cols"])
+  local spec
+  if requested then
+    spec = string.format("(1fr,) * %d", math.max(math.floor(requested), 1))
+  elseif kind == "columns" then
+    local widths = {}
+    for _, child in ipairs(children) do
+      local pct = child.t == "Div" and tonumber((child.attributes["width"] or ""):match("^([%d.]+)%%$"))
+      if not pct then
+        widths = nil
+        break
+      end
+      table.insert(widths, string.format("%gfr", pct))
+    end
+    spec = (widths and #widths > 0) and ("(" .. table.concat(widths, ", ") .. ",)")
+      or string.format("(1fr,) * %d", math.max(#children, 1))
+  else
+    spec = "(1fr,) * 2"
+  end
+
+  local blocks = pandoc.Blocks({ typst_raw("#grid(columns: " .. spec .. ", gutter: 12pt,") })
+  for _, child in ipairs(children) do
+    blocks:insert(typst_raw("["))
+    blocks:extend(child_blocks(child))
+    blocks:insert(typst_raw("],"))
+  end
+  blocks:insert(typst_raw(")"))
+  return blocks
+end
+
 return {
   pptx = { { Div = pptx_grid }, { Div = pptx_column_order }, { Pandoc = pptx_check_slides },
     { Pandoc = pptx_check_pictures } },
   html = { { Div = html_grid } },
+  typst = { { Div = typst_box, Span = typst_span }, { Div = typst_grid } },
   is_visual = is_visual,
 }
